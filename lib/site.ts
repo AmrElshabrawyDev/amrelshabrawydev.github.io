@@ -24,6 +24,10 @@ export const PROFILE_IMAGE = {
   alt: "Amr Elshabrawy, freelance React and Next.js developer in Cairo",
 } as const;
 
+/** The WhatsApp number as people read it: "+20 120 254 6653" */
+export const phoneDisplay = ((n: string) =>
+  `+${n.slice(0, 2)} ${n.slice(2, 5)} ${n.slice(5, 8)} ${n.slice(8)}`)(SOCIAL.whatsappNumber);
+
 export const whatsappLink = (
   text = "Hi Amr! I saw your portfolio and I'd like to discuss a project.",
 ) => `https://wa.me/${SOCIAL.whatsappNumber}?text=${encodeURIComponent(text)}`;

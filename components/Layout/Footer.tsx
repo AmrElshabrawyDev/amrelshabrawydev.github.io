@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { personalInfo, serviceData, socialLinks } from "@/data";
 import { featuredCaseStudies, shortTitle } from "@/data/projects";
-import { SOCIAL, whatsappLink } from "@/lib/site";
+import { SOCIAL, phoneDisplay, whatsappLink } from "@/lib/site";
 import { generateSlug } from "@/lib/utils";
 import { trackLead } from "@/lib/analytics";
 import { LogoIcon } from "@/components/ui/LogoIcon";
@@ -132,7 +132,7 @@ export function Footer() {
                   className="flex items-center gap-3 text-text-primary hover:text-success"
                 >
                   <MessageCircle className="w-4 h-4 shrink-0 text-success" />
-                  <span dir="ltr">+20 120 254 6653</span>
+                  <span dir="ltr">{phoneDisplay}</span>
                 </a>
               </li>
               <li className="flex items-center gap-3 text-text-secondary">

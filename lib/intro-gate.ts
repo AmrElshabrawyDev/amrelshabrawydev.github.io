@@ -1,13 +1,16 @@
 /**
- * Runs before first paint (inlined in <head>): plays the intro on every full
- * page load ("play"), or nothing with reduced motion ("seen").
+ * Runs before first paint (inlined in <head>): plays the intro once per
+ * browser-tab session, on whichever page the visitor lands first ("play").
+ * Later full page loads in the same session, or reduced motion, show nothing
+ * ("seen"). The session is remembered in sessionStorage ("intro-seen"); if
+ * storage is blocked, the intro plays as before.
  * A click or key press while it is on screen skips it — handled here, so it
  * works before hydration. Once it has finished, clicks are left alone (a late
  * "skip" would bring the overlay back and swallow the click).
  * Preview: add ?gate to any URL to force it to play (even with reduced motion);
  * ?gate=debug also logs the landing measurements to the console.
  */
-export const introGateScript = `try{var d=document.documentElement,f=/[?&]gate(=|&|$)/.test(location.search);if(f)d.dataset.gateForce="";if(!f&&matchMedia("(prefers-reduced-motion: reduce)").matches){d.dataset.gate="seen"}else{d.dataset.gate="play";var s=function(){var g=document.querySelector(".intro-gate");if(d.dataset.gate==="play"&&g&&getComputedStyle(g).visibility!=="hidden")d.dataset.gate="skip"};addEventListener("pointerdown",s,{once:true});addEventListener("keydown",s,{once:true})}}catch(e){}`;
+export const introGateScript = `try{var d=document.documentElement,f=/[?&]gate(=|&|$)/.test(location.search),v=false;if(f)d.dataset.gateForce="";try{v=sessionStorage.getItem("intro-seen")==="1"}catch(e){}if(!f&&(v||matchMedia("(prefers-reduced-motion: reduce)").matches)){d.dataset.gate="seen"}else{d.dataset.gate="play";try{sessionStorage.setItem("intro-seen","1")}catch(e){}var s=function(){var g=document.querySelector(".intro-gate");if(d.dataset.gate==="play"&&g&&getComputedStyle(g).visibility!=="hidden")d.dataset.gate="skip"};addEventListener("pointerdown",s,{once:true});addEventListener("keydown",s,{once:true})}}catch(e){}`;
 
 /**
  * Runs right after the intro markup. Measures where the header logo is and

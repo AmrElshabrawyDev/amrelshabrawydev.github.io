@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import emailjs from "@emailjs/browser";
 import { personalInfo, socialLinks } from "@/data";
-import { SOCIAL, whatsappLink } from "@/lib/site";
+import { SOCIAL, phoneDisplay, whatsappLink } from "@/lib/site";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { useSectionReveal } from "@/lib/hooks/useSectionReveal";
 import { trackLead } from "@/lib/analytics";
@@ -414,7 +414,7 @@ export function ContactSection() {
                 className="mt-3 text-center text-sm! text-text-secondary"
                 dir="ltr"
               >
-                +20 120 254 6653
+                {phoneDisplay}
               </p>
             </div>
 

@@ -4,6 +4,8 @@
 =========================================
 */
 
+import { SOCIAL, phoneDisplay, whatsappLink } from "@/lib/site";
+
 export interface PersonalInfo {
   name: string;
   role: string;
@@ -24,7 +26,7 @@ export const personalInfo: PersonalInfo = {
   description:
     "Freelance React & Next.js developer from Egypt with 4 years building fast, SEO-ready websites, online stores and web apps for clients in Egypt, the Gulf and worldwide.",
   location: "Cairo, Egypt",
-  email: "amrelshabrawy.dev@gmail.com",
+  email: SOCIAL.email,
   github: "https://github.com/AmrElshabrawyDev",
   linkedin: "https://www.linkedin.com/in/amr-elshabrawy-dev",
   resume: "/AmrElshabrawy-FrontendDeveloper_React_NEXTJS-Resume.pdf",
@@ -602,14 +604,14 @@ export const socialLinks: SocialLink[] = [
   {
     platform: "WhatsApp",
     icon: <MessageCircle className="w-5 h-5" />,
-    url: "https://wa.me/201202546653",
-    username: "+20 120 254 6653",
+    url: whatsappLink(),
+    username: phoneDisplay,
   },
   {
     platform: "Email",
     icon: <Mail className="w-5 h-5" />,
-    url: "mailto:amrelshabrawy.dev@gmail.com",
-    username: "amrelshabrawy.dev@gmail.com",
+    url: `mailto:${SOCIAL.email}`,
+    username: SOCIAL.email,
   },
   {
     platform: "Resume",
