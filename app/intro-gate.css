@@ -1,5 +1,5 @@
 /* ====================================
-  🚪 Intro — one continuous shot (every full page load)
+  🚪 Intro — one continuous shot (first page load of each session)
   0.00–0.50s  the hexagon is traced in light
   0.25–0.75s  A, M, R are traced one after another; "$ npm run build" types
   0.55–0.95s  the logo fills in bottom-up behind a scanning light line

@@ -149,9 +149,11 @@ export function HeroSection() {
         </div>
 
         {/* Visual */}
+        {/* hero-rise (slide, no fade): the photo is the Largest Contentful
+            Paint, so it must be visible from the first paint */}
         <div
           {...reveal(6)}
-          className="hero-in relative mx-auto w-full max-w-[420px] lg:max-w-none"
+          className="hero-rise relative mx-auto w-full max-w-[420px] lg:max-w-none"
         >
           <div className="relative aspect-4/5 overflow-hidden border border-border-default bg-bg-elevated shadow-[0_30px_80px_-20px] shadow-primary/25">
             <Image
