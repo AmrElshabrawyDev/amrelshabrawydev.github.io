@@ -172,33 +172,13 @@ import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import { IntroGate } from "@/components/ui/IntroGate";
 import { NavigationLoader } from "@/components/ui/NavigationLoader";
 import { introGateScript } from "@/lib/intro-gate";
-
-// Console Easter Egg
-const easterEgg = `
-%c👋 Hey there, fellow developer!
-
-%cNice to see you checking the code.
-Built with React, Next.js, and ❤️
-
-Want to collaborate? Let's connect!
-→ amrelshabrawy.dev@gmail.com
-
-`;
+import { ConsoleGreeting } from "@/components/ui/ConsoleGreeting";
 
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // Easter egg in console (runs on client)
-  if (typeof window !== "undefined") {
-    console.log(
-      easterEgg,
-      "font-size: 20px; font-weight: bold; color: #3B82F6",
-      "font-size: 14px; color: #94A3B8",
-    );
-  }
-
   return (
     <html
       lang="en"
@@ -211,6 +191,8 @@ export default function RootLayout({
       </head>
       <body className="antialiased min-h-screen flex flex-col">
         <IntroGate />
+        {/* Easter egg in console (runs on client) */}
+        <ConsoleGreeting />
         {/* Google Analytics */}
         <Script
           strategy="afterInteractive"
