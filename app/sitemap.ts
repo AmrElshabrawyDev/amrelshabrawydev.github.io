@@ -1,3 +1,4 @@
+import { execSync } from "node:child_process";
 import { MetadataRoute } from "next";
 import { caseStudies } from "@/data/projects";
 import { getAllPosts } from "@/lib/blog";
@@ -6,7 +7,26 @@ import { SITE_URL as BASE_URL } from "@/lib/site";
 export const dynamic = "force-static";
 
 // Last time static pages were meaningfully updated
+// (used only when git history is not available at build time)
 const STATIC_PAGE_DATE = new Date("2026-09-26");
+
+/** Date of the last commit that changed these files, so "lastmod" stays true without editing a date by hand */
+const lastChanged = (paths: string[]) => {
+  try {
+    const date = execSync(`git log -1 --format=%cI -- ${paths.join(" ")}`, {
+      stdio: ["ignore", "pipe", "ignore"],
+    })
+      .toString()
+      .trim();
+    return date ? new Date(date) : STATIC_PAGE_DATE;
+  } catch {
+    return STATIC_PAGE_DATE;
+  }
+};
+
+// Page content lives in these folders; blog posts (content/) have their own dates
+const PAGES_DATE = lastChanged(["app", "components", "data"]);
+const WORK_DATE = lastChanged(["data/projects.ts", "app/work"]);
 
 export default function sitemap(): MetadataRoute.Sitemap {
   // ── Static routes ──────────────────────────────────────────────────────────
@@ -19,7 +39,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/contact", changeFrequency: "yearly", priority: 0.7 },
   ].map(({ path, changeFrequency, priority }) => ({
     url: `${BASE_URL}${path}`,
-    lastModified: STATIC_PAGE_DATE,
+    lastModified: PAGES_DATE,
     changeFrequency: changeFrequency as "monthly" | "weekly" | "yearly",
     priority,
   }));
@@ -27,7 +47,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // ── Case studies (/work/[slug]) ────────────────────────────────────────────
   const caseStudyRoutes: MetadataRoute.Sitemap = caseStudies.map((study) => ({
     url: `${BASE_URL}/work/${study.slug}`,
-    lastModified: STATIC_PAGE_DATE,
+    lastModified: WORK_DATE,
     changeFrequency: "monthly",
     priority: 0.8,
   }));
