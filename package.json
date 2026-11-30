@@ -8,7 +8,7 @@
     "build": "next build && node scripts/fix-segment-files.mjs",
     "start": "next start",
     "lint": "eslint",
-    "predeploy": "npm run build",
+    "predeploy": "pnpm build",
     "deploy": "gh-pages -d out --nojekyll --repo git@github.com:AmrElshabrawyDev/amrelshabrawydev.github.io.git",
     "postdeploy": "node scripts/indexnow.mjs",
     "indexnow": "node scripts/indexnow.mjs"
@@ -38,5 +38,6 @@
     "gh-pages": "^6.3.0",
     "tailwindcss": "^4.3.3",
     "typescript": "^5.9.3"
-  }
+  },
+  "packageManager": "pnpm@12.23.0"
 }
