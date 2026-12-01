@@ -4,4 +4,4 @@
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"slug","t":"d","k":"salla-vs-custom-nextjs-store","s":[]},"h":96,"c":"$Q3"}]]
 1:[["children",{"s":"blog","h":64,"c":"$Q2"}]]
-0:{"b":"IyqbZLl3ih2YNGOzAjQA7","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+0:{"b":"va4WRAoxLouJo_SqU1W-P","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
