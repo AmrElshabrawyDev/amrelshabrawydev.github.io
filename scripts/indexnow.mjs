@@ -2,7 +2,8 @@
 // 📣 IndexNow: tell Bing (and other IndexNow engines) the site changed
 // ====================================
 // Runs after `deploy` (see "postdeploy" in package.json). Reads every URL from
-// the built sitemap and submits them in one request.
+// the built sitemap, checks that each page is live from this build
+// (indexnow-check.mjs), and submits the healthy ones in one request.
 //
 // The key is not a secret: IndexNow verifies ownership by fetching
 // /<key>.txt from the site, so it lives in public/ and ships with each deploy.
@@ -11,6 +12,7 @@
 
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { checkPages } from "./indexnow-check.mjs";
 
 const OUT_DIR = "out";
 const ENDPOINT = "https://api.indexnow.org/indexnow";
@@ -81,6 +83,14 @@ while (
   await new Promise((resolve) => setTimeout(resolve, POLL_MS));
 }
 
+// The build is online; now each page must answer 200 from this build, so Bing
+// never gets a URL that is missing or still cached from the previous deploy.
+console.log(`IndexNow: checking ${urlList.length} pages...`);
+const { healthy, failed } = await checkPages(urlList, buildId);
+for (const { url, reason } of failed) console.warn(`⚠️  Not submitted: ${url} (${reason})`);
+if (healthy.length === 0) warn("no page passed the check");
+payload.urlList = healthy;
+
 try {
   const response = await fetch(ENDPOINT, {
     method: "POST",
@@ -89,7 +99,7 @@ try {
   });
   // 200 = accepted, 202 = accepted while the key is still being verified
   if (response.status === 200 || response.status === 202) {
-    console.log(`✅ IndexNow: submitted ${urlList.length} URLs (HTTP ${response.status})`);
+    console.log(`✅ IndexNow: submitted ${healthy.length} of ${urlList.length} URLs (HTTP ${response.status})`);
   } else {
     warn(`HTTP ${response.status} ${await response.text()}`);
   }
