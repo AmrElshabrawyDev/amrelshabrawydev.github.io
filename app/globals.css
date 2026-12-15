@@ -13,6 +13,7 @@
   --color-bg-base: #11111b;
   --color-bg-elevated: #1b1b29;
   --color-bg-overlay: #181825cc;
+  --color-bg-code: #0b0b13; /* code blocks, a step darker than the page */
 
   /* Powerline Segment Colors */
   --color-primary: #89b4fa; /* Blue */
@@ -413,6 +414,8 @@
 
 .prose-article h2,
 .prose-article h3 {
+  /* land below the sticky header when opened from a "#" link */
+  scroll-margin-top: 6rem;
   font-family: inherit;
   text-transform: none;
   letter-spacing: -0.01em;
@@ -536,7 +539,8 @@
   color: var(--color-primary);
   padding: 0.15em 0.4em;
   font-size: 0.9em;
-  /* keeps code snippets intact inside Arabic (RTL) sentences */
+  /* keeps code snippets intact, in reading order, inside Arabic (RTL) sentences */
+  direction: ltr;
   unicode-bidi: isolate;
 }
 
@@ -544,17 +548,115 @@
 .prose-article pre {
   direction: ltr;
   text-align: left;
-  background: var(--color-bg-base);
-  border: 1px solid var(--color-border-subtle);
-  padding: 1.25rem;
+  background: var(--color-bg-code);
+  border: 1px solid var(--color-border-default);
+  padding: 1rem 0;
   overflow-x: auto;
-  margin-bottom: 1.5rem;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.75;
 }
 
 .prose-article pre code {
+  display: grid;
   background: transparent;
   padding: 0;
+  font-size: inherit;
   color: var(--color-text-primary);
+  /* "!==" stays three characters, not one joined symbol */
+  font-variant-ligatures: none;
+  font-feature-settings: "calt" 0, "liga" 0;
+}
+
+/* ── Code blocks (rehype-pretty-code): file name, line numbers, highlighted lines ── */
+.prose-article figure[data-rehype-pretty-code-figure] {
+  margin: 1.75rem 0;
+  direction: ltr;
+}
+
+.prose-article [data-rehype-pretty-code-title] {
+  margin: 0;
+  padding: 0.55rem 1rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.8rem;
+  color: var(--color-text-tertiary);
+  background: var(--color-bg-code);
+  border: 1px solid var(--color-border-default);
+  border-bottom-color: var(--color-border-subtle);
+  text-align: left;
+}
+
+.prose-article [data-rehype-pretty-code-title] + .code-block pre {
+  border-top: 0;
+}
+
+.prose-article pre [data-line] {
+  padding: 0 1rem;
+  border-left: 3px solid transparent;
+}
+
+.prose-article pre [data-highlighted-line] {
+  background: rgba(137, 180, 250, 0.1);
+  border-left-color: var(--color-primary);
+}
+
+.prose-article code[data-line-numbers] {
+  counter-reset: line;
+}
+
+.prose-article code[data-line-numbers] > [data-line]::before {
+  counter-increment: line;
+  content: counter(line);
+  display: inline-block;
+  width: 1.75rem;
+  margin-right: 1rem;
+  text-align: right;
+  color: var(--color-text-tertiary);
+}
+
+.code-block {
+  position: relative;
+}
+
+/* room for the copy button, so it never covers the first line */
+.code-block pre {
+  padding-top: 2.75rem;
+}
+
+.code-copy {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.6rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border-default);
+  cursor: pointer;
+}
+
+.code-copy:hover,
+.code-copy:focus-visible {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+/* "#" before each heading: a link to that section */
+.prose-article .heading-anchor {
+  margin-inline-end: 0.5rem;
+  font-family: var(--font-mono), monospace;
+  font-weight: 500;
+  color: var(--color-text-tertiary);
+  text-decoration: none;
+}
+
+.prose-article .heading-anchor:hover,
+.prose-article .heading-anchor:focus-visible {
+  color: var(--color-primary);
 }
 
 /* ====================================

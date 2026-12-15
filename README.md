@@ -96,6 +96,8 @@ A fully static, blazing-fast developer portfolio with client case studies, a blo
 | **[react-markdown](https://github.com/remarkjs/react-markdown)**                                     | Renders blog posts as React components                                          |
 | **[remark-gfm](https://github.com/remarkjs/remark-gfm)**                                             | GitHub Flavored Markdown support (tables, strikethrough, task lists, autolinks) |
 | **[gray-matter](https://github.com/jonschlinkert/gray-matter)**                                      | Reads blog post frontmatter (title, date, language, tags)                       |
+| **[rehype-pretty-code](https://rehype-pretty.pages.dev/)** + **[Shiki](https://shiki.style/)**      | Highlights code at build time with the Rich Dark theme (`lib/code-theme.json`)  |
+| **[rehype-slug](https://github.com/rehypejs/rehype-slug)**                                           | Gives each heading an id for the "#" links and the table of contents            |
 
 ---
 
@@ -245,7 +247,18 @@ tags: ["Next.js", "SEO"]
 Your article in Markdown…
 ```
 
-The post is added automatically to `/blog`, the homepage, `sitemap.xml` and `rss.xml`.
+The post is added automatically to `/blog`, the homepage, `sitemap.xml` and `rss.xml`. Add `updated: "YYYY-MM-DD"` when you change a published post: the page shows it.
+
+Code blocks take a file name, line numbers and highlighted lines in the opening fence:
+
+````md
+```ts title="scripts/indexnow.mjs" showLineNumbers{84} {2}
+// Each page must answer 200 from this build
+const { healthy, failed } = await checkPages(urlList, buildId);
+```
+````
+
+Each `##` and `###` heading gets a "#" link. A post with 3 or more `##` sections also gets a table of contents (beside the article on wide screens, folded above it on phones).
 
 ---
 
