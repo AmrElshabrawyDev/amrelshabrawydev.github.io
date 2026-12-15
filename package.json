@@ -8,11 +8,12 @@
     "build": "next build && node scripts/fix-segment-files.mjs",
     "start": "next start",
     "lint": "eslint",
-    "predeploy": "pnpm build",
+    "predeploy": "pnpm build && node scripts/check-urls.mjs",
     "deploy": "gh-pages -d out --nojekyll --repo git@github.com:AmrElshabrawyDev/amrelshabrawydev.github.io.git",
     "postdeploy": "node scripts/indexnow.mjs",
     "indexnow": "node scripts/indexnow.mjs",
-    "test": "node --test scripts/indexnow-check.test.mjs"
+    "test": "node --test scripts/indexnow-check.test.mjs scripts/check-urls.test.mjs lib/trailing-slash.test.mjs",
+    "check:urls": "node scripts/check-urls.mjs"
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",

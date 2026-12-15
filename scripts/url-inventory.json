@@ -1,0 +1,32 @@
+{
+  "$comment": "Every public URL the site has served (from the live sitemap, 2026-12-15). Never remove one; add each new page after it goes live.",
+  "paths": [
+    "/",
+    "/services",
+    "/work",
+    "/blog",
+    "/about",
+    "/contact",
+    "/work/kosovo-travels",
+    "/work/al-amal-furniture-moving-kuwait",
+    "/work/tonextstep-digital-marketplace",
+    "/work/luxellia-parfums-salla-store",
+    "/work/travel-smart-ui",
+    "/work/ecommerco",
+    "/work/dashboard",
+    "/work/landing-page",
+    "/work/akirastore",
+    "/work/twstudy",
+    "/work/companions-saas-app",
+    "/work/weather-app",
+    "/work/rich-black-theme",
+    "/blog/chatgpt-google-recommend-developer-without-ads",
+    "/blog/salla-store-mistakes",
+    "/blog/salla-vs-custom-nextjs-store",
+    "/blog/wordpress-to-nextjs-arabic-migration",
+    "/blog/nextjs-vs-wordpress-business-website",
+    "/blog/nextjs-website-cost",
+    "/blog/salla-theme-customization-guide",
+    "/blog/wordpress-to-nextjs-migration-seo"
+  ]
+}
