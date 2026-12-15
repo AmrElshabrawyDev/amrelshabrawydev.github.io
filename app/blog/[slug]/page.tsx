@@ -3,14 +3,21 @@ import { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Clock } from "lucide-react";
-import ReactMarkdown, { type Components } from "react-markdown";
+import { MarkdownAsync, type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
+import rehypeSlug from "rehype-slug";
+import rehypePrettyCode, { type Options as PrettyCodeOptions } from "rehype-pretty-code";
+import type { ThemeRegistrationRaw } from "shiki";
+import codeTheme from "@/lib/code-theme.json";
+import { rehypeCollectHeadings } from "@/lib/headings.mjs";
 import { getAllPosts, getPost, formatPostDate } from "@/lib/blog";
 import { buildMetadata, jsonLd } from "@/lib/seo";
 import { breadcrumbSchema } from "@/lib/metadata";
 import { absoluteUrl, PROFILE_IMAGE, SITE_NAME } from "@/lib/site";
 import { PostCard } from "@/components/Blog/PostCard";
 import { CtaBanner } from "@/components/ui/CtaBanner";
+import { CodeBlock } from "@/components/Blog/CodeBlock";
+import { TableOfContents, TableOfContentsMobile, type Heading } from "@/components/Blog/TableOfContents";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -37,8 +44,45 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
+/** Code colors come from the Rich Dark theme (github.com/AmrElshabrawyDev/rich-black-theme); the background from the site */
+const richDark: ThemeRegistrationRaw = { ...codeTheme, type: "dark", settings: codeTheme.tokenColors };
+
+const prettyCodeOptions: PrettyCodeOptions = { theme: richDark, keepBackground: false };
+
+/** react-markdown passes its syntax-tree node as a prop; it must not reach the DOM */
+function withoutNode<T extends { node?: unknown }>(props: T): Omit<T, "node"> {
+  const rest = { ...props };
+  delete rest.node;
+  return rest;
+}
+
+/** A table of contents only helps when the article has at least this many sections */
+const MIN_SECTIONS_FOR_TOC = 3;
+
+const ANCHOR_LABEL = { en: "Link to this section", ar: "رابط هذا القسم" };
+
+/** h2 and h3 with a "#" link to their own section, so readers can share it */
+function headingWithAnchor(Tag: "h2" | "h3", lang: "en" | "ar"): Components["h2"] {
+  return function HeadingWithAnchor(props) {
+    const { id, children, ...rest } = withoutNode(props);
+    return (
+      <Tag id={id} {...rest}>
+        {id && (
+          <a href={`#${id}`} className="heading-anchor" aria-label={ANCHOR_LABEL[lang]}>
+            #
+          </a>
+        )}
+        {children}
+      </Tag>
+    );
+  };
+}
+
 /** Internal links use client-side navigation; external links open in a new tab */
-const articleComponents: Components = {
+const articleComponents = (lang: "en" | "ar"): Components => ({
+  h2: headingWithAnchor("h2", lang),
+  h3: headingWithAnchor("h3", lang),
+  pre: (props) => <CodeBlock uiLang={lang} {...withoutNode(props)} />,
   a: ({ href = "", children }) =>
     href.startsWith("/") ? (
       <Link href={href}>{children}</Link>
@@ -72,7 +116,7 @@ const articleComponents: Components = {
       </figure>
     );
   },
-};
+});
 
 export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params;
@@ -80,6 +124,15 @@ export default async function BlogPostPage({ params }: Props) {
   if (!post) notFound();
 
   const isArabic = post.lang === "ar";
+  const headings: Heading[] = [];
+  const content = await MarkdownAsync({
+    children: post.content,
+    remarkPlugins: [remarkGfm],
+    rehypePlugins: [rehypeSlug, [rehypePrettyCode, prettyCodeOptions], [rehypeCollectHeadings, { into: headings }]],
+    components: articleComponents(post.lang),
+  });
+  const sections = headings.filter((heading) => heading.depth === 2);
+  const showToc = sections.length >= MIN_SECTIONS_FOR_TOC;
   const related = getAllPosts()
     .filter((p) => p.slug !== post.slug)
     .slice(0, 2);
@@ -131,7 +184,14 @@ export default async function BlogPostPage({ params }: Props) {
             </Link>
           </nav>
 
-          <div dir={isArabic ? "rtl" : "ltr"} lang={post.lang}>
+          <div dir={isArabic ? "rtl" : "ltr"} lang={post.lang} className="relative">
+            {/* Wide screens: the list sits in the empty space beside the article (the right side in Arabic) */}
+            {showToc && (
+              <aside className="hidden xl:block absolute top-0 bottom-0 end-full me-10 w-48">
+                <TableOfContents headings={sections} lang={post.lang} />
+              </aside>
+            )}
+
             <header className="mb-10 pb-8 border-b border-border-subtle">
               <div className="flex flex-wrap gap-2 mb-5">
                 {post.tags.map((tag) => (
@@ -162,6 +222,12 @@ export default async function BlogPostPage({ params }: Props) {
                   </Link>
                 </span>
                 <time dateTime={post.date}>{formatPostDate(post.date, post.lang)}</time>
+                {post.updated && post.updated !== post.date && (
+                  <span className="text-success">
+                    {isArabic ? "آخر تحديث " : "Updated "}
+                    <time dateTime={post.updated}>{formatPostDate(post.updated, post.lang)}</time>
+                  </span>
+                )}
                 <span className="flex items-center gap-1">
                   <Clock className="w-3.5 h-3.5" />
                   {isArabic ? `${post.readingMinutes} دقائق قراءة` : `${post.readingMinutes} min read`}
@@ -169,11 +235,13 @@ export default async function BlogPostPage({ params }: Props) {
               </div>
             </header>
 
-            <div className="prose-article">
-              <ReactMarkdown remarkPlugins={[remarkGfm]} components={articleComponents}>
-                {post.content}
-              </ReactMarkdown>
-            </div>
+            {showToc && (
+              <div className="xl:hidden">
+                <TableOfContentsMobile headings={sections} lang={post.lang} />
+              </div>
+            )}
+
+            <div className="prose-article">{content}</div>
           </div>
 
           <div className="mt-16">
