@@ -168,7 +168,10 @@ graph LR
 2. **Turbopack** compiles TypeScript and bundles assets
 3. **Static Generation**: `generateStaticParams()` builds a page for every case study and blog post
 4. **Output**: A fully static `out/` directory ready for deployment
-5. **`pnpm run deploy`**: Pushes the build to the `gh-pages` branch
+5. **URL check**: before deploying, `scripts/check-urls.mjs` confirms that every URL in `scripts/url-inventory.json` still has its page and its sitemap entry, and stops the deploy if one is missing. Add each new page to the inventory after it goes live.
+6. **`pnpm run deploy`**: Pushes the build to the `gh-pages` branch
+
+Pages are exported as files (`blog.html`), so GitHub Pages answers `/blog` but not `/blog/`. The 404 page (`app/not-found.tsx`) sends any address that ends with `/` to the same address without it.
 
 ### Runtime Behavior
 
