@@ -11,6 +11,7 @@ import type { ThemeRegistrationRaw } from "shiki";
 import codeTheme from "@/lib/code-theme.json";
 import { rehypeCollectHeadings } from "@/lib/headings.mjs";
 import { getAllPosts, getPost, formatPostDate } from "@/lib/blog";
+import { relatedPosts } from "@/lib/blog-tracks.mjs";
 import { buildMetadata, jsonLd } from "@/lib/seo";
 import { breadcrumbSchema } from "@/lib/metadata";
 import { absoluteUrl, PROFILE_IMAGE, SITE_NAME } from "@/lib/site";
@@ -55,6 +56,26 @@ function withoutNode<T extends { node?: unknown }>(props: T): Omit<T, "node"> {
   delete rest.node;
   return rest;
 }
+
+/** Business guides end with an offer; engineering notes speak to developers and the people who hire them */
+const BUSINESS_CTA = {
+  en: { title: "Need help with your website?", text: undefined },
+  ar: {
+    title: "لديك مشروع؟ لنتحدث",
+    text: "أخبرني عن مشروعك، وسأرد عليك خلال 24 ساعة بنصيحة صريحة وعرض سعر ثابت.",
+  },
+};
+
+const ENGINEERING_CTA = {
+  en: {
+    title: "Want this kind of care on your project?",
+    text: "I build React and Next.js sites in Arabic and English, with tests and checks like the ones in this article. Tell me about your project, or your team.",
+  },
+  ar: {
+    title: "تحب نفس الاهتمام بالتفاصيل في مشروعك؟",
+    text: "أبني مواقع React وNext.js بالعربي والإنجليزي، مع اختبارات وفحوصات زي اللي في المقال. احكيلي عن مشروعك أو فريقك.",
+  },
+};
 
 /** A table of contents only helps when the article has at least this many sections */
 const MIN_SECTIONS_FOR_TOC = 3;
@@ -133,9 +154,8 @@ export default async function BlogPostPage({ params }: Props) {
   });
   const sections = headings.filter((heading) => heading.depth === 2);
   const showToc = sections.length >= MIN_SECTIONS_FOR_TOC;
-  const related = getAllPosts()
-    .filter((p) => p.slug !== post.slug)
-    .slice(0, 2);
+  const related = relatedPosts(post, getAllPosts(), 2);
+  const isEngineering = post.track === "engineering";
 
   return (
     <>
@@ -151,6 +171,7 @@ export default async function BlogPostPage({ params }: Props) {
           datePublished: post.date,
           dateModified: post.updated ?? post.date,
           inLanguage: post.lang,
+          articleSection: isEngineering ? "Engineering notes" : "For business owners",
           keywords: post.tags.join(", "),
           image: absoluteUrl(post.image),
           author: {
@@ -248,12 +269,7 @@ export default async function BlogPostPage({ params }: Props) {
             <CtaBanner
               source={`blog_${post.slug}`}
               lang={post.lang}
-              title={isArabic ? "لديك مشروع؟ لنتحدث" : "Need help with your website?"}
-              text={
-                isArabic
-                  ? "أخبرني عن مشروعك، وسأرد عليك خلال 24 ساعة بنصيحة صريحة وعرض سعر ثابت."
-                  : undefined
-              }
+              {...(isEngineering ? ENGINEERING_CTA[post.lang] : BUSINESS_CTA[post.lang])}
               whatsappText={`Hi Amr! I read your article "${post.title}" and I have a question about my project.`}
             />
           </div>

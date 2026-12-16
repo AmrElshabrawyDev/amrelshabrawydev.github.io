@@ -242,6 +242,7 @@ description: "Meta description, 140–160 characters"
 date: "2026-09-26"
 lang: "en"          # or "ar" for Arabic (RTL)
 tags: ["Next.js", "SEO"]
+track: "engineering" # optional: notes for developers; without it the post is a guide for business owners
 ---
 
 Your article in Markdown…
@@ -257,6 +258,8 @@ Code blocks take a file name, line numbers and highlighted lines in the opening 
 const { healthy, failed } = await checkPages(urlList, buildId);
 ```
 ````
+
+`/blog` filters by topic (tags used by 2 or more posts) and, once both kinds exist, by track; the filters live in the address (`/blog?track=engineering&topic=SEO`), so a filtered list can be shared. Under each post, "Keep reading" shows the posts that share the most tags. Engineering posts end with a call to action for developers and the people who hire them.
 
 Each `##` and `###` heading gets a "#" link. A post with 3 or more `##` sections also gets a table of contents (beside the article on wide screens, folded above it on phones).
 
