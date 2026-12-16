@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
+import { toTrack } from "@/lib/blog-tracks.mjs";
 
 /*
  * Blog posts live in /content/blog/<slug>.md
@@ -12,6 +13,7 @@ import matter from "gray-matter";
  *   updated:     "2026-10-01"          (optional)
  *   lang:        "en" | "ar"           (optional, default "en")
  *   tags:        ["Next.js", "SEO"]
+ *   track:       "business" | "engineering"  (optional, default "business")
  *   draft:       true                  (optional — hides the post)
  *
  * Share image: /public/og/blog/<slug>.jpg (1200×630) when it exists,
@@ -28,6 +30,8 @@ export interface PostMeta {
   date: string;
   updated?: string;
   lang: "en" | "ar";
+  /** "business": guides for business owners; "engineering": notes for developers */
+  track: "business" | "engineering";
   tags: string[];
   readingMinutes: number;
   /** Social share image path */
@@ -58,12 +62,19 @@ function readPost(file: string): Post & { draft: boolean } {
     date: toDateString(data.date) as string,
     updated: toDateString(data.updated),
     lang: data.lang === "ar" ? "ar" : "en",
+    track: toTrack(data.track),
     tags: data.tags ?? [],
     draft: Boolean(data.draft),
     readingMinutes: readingMinutes(content),
     image: fs.existsSync(path.join(OG_DIR, `${slug}.jpg`)) ? `/og/blog/${slug}.jpg` : "/og-image.jpg",
     content,
   };
+}
+
+/** The card data of a post, without its full text (for lists sent to the browser) */
+export function toPostMeta(post: Post): PostMeta {
+  const { slug, title, description, date, updated, lang, track, tags, readingMinutes, image } = post;
+  return { slug, title, description, date, updated, lang, track, tags, readingMinutes, image };
 }
 
 /** All published posts, newest first */
@@ -81,10 +92,5 @@ export function getPost(slug: string): Post | undefined {
   return getAllPosts().find((post) => post.slug === slug);
 }
 
-export function formatPostDate(date: string, lang: "en" | "ar" = "en") {
-  return new Date(date).toLocaleDateString(lang === "ar" ? "ar-EG" : "en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-}
+// Lives in its own file so browser components can format dates without this file's fs access
+export { formatPostDate } from "@/lib/post-date";

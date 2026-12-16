@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight, Clock } from "lucide-react";
 import type { PostMeta } from "@/lib/blog";
-import { formatPostDate } from "@/lib/blog";
+import { formatPostDate } from "@/lib/post-date";
 
 export function PostCard({
   post,
@@ -23,10 +23,19 @@ export function PostCard({
         featured ? "md:col-span-2 lg:col-span-3 p-6 md:p-10 border-l-2! border-l-primary!" : "p-6"
       }`}
     >
-      {featured && (
-        <span className="self-start px-2 py-1 text-[10px] font-mono font-bold uppercase tracking-widest bg-primary text-bg-base">
-          {isArabic ? "أحدث مقال" : "Latest article"}
-        </span>
+      {(featured || post.track === "engineering") && (
+        <div className="flex flex-wrap gap-2">
+          {featured && (
+            <span className="px-2 py-1 text-[10px] font-mono font-bold uppercase tracking-widest bg-primary text-bg-base">
+              {isArabic ? "أحدث مقال" : "Latest article"}
+            </span>
+          )}
+          {post.track === "engineering" && (
+            <span className="px-2 py-1 text-[10px] font-mono font-bold uppercase tracking-widest border border-info/50 bg-info/10 text-info">
+              {isArabic ? "ملاحظات هندسية" : "Engineering notes"}
+            </span>
+          )}
+        </div>
       )}
       <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono uppercase tracking-widest text-text-tertiary">
         <time dateTime={post.date}>{formatPostDate(post.date, post.lang)}</time>

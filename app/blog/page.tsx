@@ -4,13 +4,15 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { blogMetadata, breadcrumbSchema } from "@/lib/metadata";
 import { jsonLd } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/site";
-import { getAllPosts } from "@/lib/blog";
-import { PostCard } from "@/components/Blog/PostCard";
+import { getAllPosts, toPostMeta } from "@/lib/blog";
+import { BlogList } from "@/components/Blog/BlogList";
 
 export const metadata: Metadata = blogMetadata;
 
 export default function BlogPage() {
   const posts = getAllPosts();
+  // The list runs in the browser: send the card data, not every article's full text
+  const cards = posts.map(toPostMeta);
 
   return (
     <>
@@ -28,6 +30,7 @@ export default function BlogPage() {
             url: absoluteUrl(`/blog/${post.slug}`),
             datePublished: post.date,
             inLanguage: post.lang,
+            articleSection: post.track === "engineering" ? "Engineering notes" : "For business owners",
           })),
         })}
       />
@@ -66,10 +69,8 @@ export default function BlogPage() {
       </section>
 
       <section aria-label="Articles" className="pb-24 bg-bg-base">
-        <div className="container-custom grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {posts.map((post, index) => (
-            <PostCard key={post.slug} post={post} featured={index === 0} />
-          ))}
+        <div className="container-custom">
+          <BlogList posts={cards} />
         </div>
       </section>
     </>
