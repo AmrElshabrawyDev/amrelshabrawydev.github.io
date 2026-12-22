@@ -173,6 +173,7 @@ import { IntroGate } from "@/components/ui/IntroGate";
 import { NavigationLoader } from "@/components/ui/NavigationLoader";
 import { introGateScript } from "@/lib/intro-gate";
 import { ConsoleGreeting } from "@/components/ui/ConsoleGreeting";
+import { getTranslations } from "@/lib/blog";
 
 export default function RootLayout({
   children,
@@ -210,7 +211,7 @@ export default function RootLayout({
             `,
           }}
         />
-        <Navbar />
+        <Navbar translations={getTranslations()} />
         <main className="flex-1 pt-20">{children}</main>
         <Footer />
         <WhatsAppButton />
