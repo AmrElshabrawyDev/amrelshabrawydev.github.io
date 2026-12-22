@@ -219,6 +219,7 @@ The design is inspired by modern developer tools and terminals.
 - **Next/Image**: Automatic optimization with fallback handling.
 - **JSON-LD**: Person, WebSite, ProfessionalService, FAQPage, BlogPosting, CreativeWork and BreadcrumbList.
 - **Per-page canonicals**: every page sets its own canonical via `buildMetadata()` in `lib/seo.ts`.
+- **Titles that fit**: " | Amr Elshabrawy" is added only when the whole title stays within 60 characters (`lib/page-title.mjs`); a longer title keeps its own words.
 - **Growth plan**: keyword research and content roadmap in [`docs/SEO-GROWTH-PLAN.md`](docs/SEO-GROWTH-PLAN.md).
 
 ---

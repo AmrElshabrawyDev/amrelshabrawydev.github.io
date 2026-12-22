@@ -12,7 +12,7 @@
     "deploy": "gh-pages -d out --nojekyll --repo git@github.com:AmrElshabrawyDev/amrelshabrawydev.github.io.git",
     "postdeploy": "node scripts/indexnow.mjs",
     "indexnow": "node scripts/indexnow.mjs",
-    "test": "node --test scripts/indexnow-check.test.mjs scripts/check-urls.test.mjs lib/trailing-slash.test.mjs lib/headings.test.mjs lib/blog-tracks.test.mjs",
+    "test": "node --test scripts/indexnow-check.test.mjs scripts/check-urls.test.mjs lib/trailing-slash.test.mjs lib/headings.test.mjs lib/blog-tracks.test.mjs lib/page-title.test.mjs",
     "check:urls": "node scripts/check-urls.mjs"
   },
   "dependencies": {
