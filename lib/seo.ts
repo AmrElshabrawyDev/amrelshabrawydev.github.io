@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { SITE_NAME, SOCIAL, absoluteUrl } from "@/lib/site";
+import { pageTitle } from "@/lib/page-title.mjs";
 
 interface PageSeo {
-  /** Page title (the root layout template appends " | Amr Elshabrawy") */
+  /** Page title; " | Amr Elshabrawy" is added only when the result fits in 60 characters (lib/page-title.mjs) */
   title: string;
   description: string;
   /** Site-relative path, e.g. "/work" — used for the canonical URL */
@@ -37,10 +38,12 @@ export function buildMetadata({
   absoluteTitle = false,
 }: PageSeo): Metadata {
   const url = absoluteUrl(path);
-  const fullTitle = absoluteTitle ? title : `${title} | ${SITE_NAME}`;
+  const shown = absoluteTitle ? { text: title, withBrand: false } : pageTitle(title, SITE_NAME);
+  const fullTitle = shown.text;
 
   return {
-    title: absoluteTitle ? { absolute: title } : title,
+    // With the brand, the root layout's "%s | Amr Elshabrawy" template adds it; without, the title stands alone
+    title: shown.withBrand ? title : { absolute: fullTitle },
     description,
     alternates: { canonical: url },
     openGraph: {

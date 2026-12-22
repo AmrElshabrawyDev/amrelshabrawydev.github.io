@@ -21,7 +21,7 @@ export const homeMetadata: Metadata = buildMetadata({
 export const aboutMetadata: Metadata = buildMetadata({
   title: "About — Front-End Developer in Cairo, Egypt",
   description:
-    "Amr Elshabrawy, freelance front-end developer in Cairo with 4 years building React & Next.js websites, stores and apps for clients in Egypt, the Gulf and beyond.",
+    "Freelance front-end developer in Cairo with 4 years building React & Next.js websites, stores and apps for clients in Egypt, the Gulf and beyond.",
   path: "/about",
   image: "/og-about.jpg",
 });
@@ -42,8 +42,10 @@ export const workMetadata: Metadata = buildMetadata({
   image: "/og-work.jpg",
 });
 
+const CONTACT_TITLE = "Hire a Next.js Developer — Get a Free Quote";
+
 export const contactMetadata: Metadata = buildMetadata({
-  title: "Hire a Next.js Developer — Get a Free Quote",
+  title: CONTACT_TITLE,
   description:
     "Tell me about your website, store or web app. I reply within 24 hours with honest advice and a fixed quote. WhatsApp, email or the contact form.",
   path: "/contact",
@@ -153,6 +155,18 @@ export const professionalServiceSchema = {
       itemOffered: { "@type": "Service", name },
     })),
   },
+};
+
+// The contact page points at the business and its contact point defined above
+export const contactPageSchema = {
+  "@context": "https://schema.org",
+  "@type": "ContactPage",
+  "@id": `${absoluteUrl("/contact")}#webpage`,
+  url: absoluteUrl("/contact"),
+  name: CONTACT_TITLE,
+  isPartOf: { "@id": `${SITE_URL}/#website` },
+  about: { "@id": `${SITE_URL}/#service` },
+  inLanguage: "en",
 };
 
 export const portfolioSchema = {
