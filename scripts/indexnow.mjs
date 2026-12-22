@@ -1,7 +1,7 @@
 // ====================================
 // 📣 IndexNow: tell Bing (and other IndexNow engines) the site changed
 // ====================================
-// Runs after `deploy` (see "postdeploy" in package.json). Reads every URL from
+// Runs after the deploy step in .github/workflows/deploy.yml. Reads every URL from
 // the built sitemap, checks that each page is live from this build
 // (indexnow-check.mjs), and submits the healthy ones in one request.
 //
@@ -56,7 +56,7 @@ if (dryRun) {
   process.exit(0);
 }
 
-// GitHub Pages takes a minute or two to go live after gh-pages pushes. Submitting
+// GitHub Pages can take a minute or two to serve a new deploy. Submitting
 // before then makes Bing fetch the key file too early and reject the key (HTTP 403),
 // and crawl the old pages. So wait until both this build and the key file are online.
 const WAIT_MS = 5 * 60 * 1000;
