@@ -4,6 +4,7 @@ description: "A step-by-step checklist to migrate a WordPress site to Next.js wh
 date: "2026-09-26"
 lang: "en"
 tags: ["Next.js", "WordPress", "SEO", "Migration"]
+translation: "wordpress-to-nextjs-arabic-migration"
 ---
 
 Moving from WordPress to Next.js can make your site dramatically faster and easier to secure. But a careless migration can also wipe out years of Google rankings in a few weeks. The difference is almost never the framework — it's whether the migration protects the things Google already knows about your site.

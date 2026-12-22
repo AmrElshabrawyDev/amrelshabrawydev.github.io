@@ -243,10 +243,13 @@ date: "2026-09-26"
 lang: "en"          # or "ar" for Arabic (RTL)
 tags: ["Next.js", "SEO"]
 track: "engineering" # optional: notes for developers; without it the post is a guide for business owners
+translation: "other-slug" # optional: the same article in the other language
 ---
 
 Your article in Markdown…
 ```
+
+**Translations:** when two posts name each other in `translation:` (one `en`, one `ar`), each gets hreflang links (with English as `x-default`), the sitemap lists the pair, and the header shows a language button on both. The build stops if a pair does not point both ways (`lib/i18n/pairs.mjs`). Posts without a translation show no button.
 
 The post is added automatically to `/blog`, the homepage, `sitemap.xml` and `rss.xml`. Add `updated: "YYYY-MM-DD"` when you change a published post: the page shows it.
 

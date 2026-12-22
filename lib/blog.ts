@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 import { toTrack } from "@/lib/blog-tracks.mjs";
+import { postTranslations } from "@/lib/i18n/pairs.mjs";
 
 /*
  * Blog posts live in /content/blog/<slug>.md
@@ -14,6 +15,7 @@ import { toTrack } from "@/lib/blog-tracks.mjs";
  *   lang:        "en" | "ar"           (optional, default "en")
  *   tags:        ["Next.js", "SEO"]
  *   track:       "business" | "engineering"  (optional, default "business")
+ *   translation: "other-post-slug"     (optional — the same article in the other language; both posts must name each other)
  *   draft:       true                  (optional — hides the post)
  *
  * Share image: /public/og/blog/<slug>.jpg (1200×630) when it exists,
@@ -33,6 +35,8 @@ export interface PostMeta {
   /** "business": guides for business owners; "engineering": notes for developers */
   track: "business" | "engineering";
   tags: string[];
+  /** Slug of the same article in the other language */
+  translation?: string;
   readingMinutes: number;
   /** Social share image path */
   image: string;
@@ -64,6 +68,7 @@ function readPost(file: string): Post & { draft: boolean } {
     lang: data.lang === "ar" ? "ar" : "en",
     track: toTrack(data.track),
     tags: data.tags ?? [],
+    translation: typeof data.translation === "string" ? data.translation : undefined,
     draft: Boolean(data.draft),
     readingMinutes: readingMinutes(content),
     image: fs.existsSync(path.join(OG_DIR, `${slug}.jpg`)) ? `/og/blog/${slug}.jpg` : "/og-image.jpg",
@@ -73,8 +78,8 @@ function readPost(file: string): Post & { draft: boolean } {
 
 /** The card data of a post, without its full text (for lists sent to the browser) */
 export function toPostMeta(post: Post): PostMeta {
-  const { slug, title, description, date, updated, lang, track, tags, readingMinutes, image } = post;
-  return { slug, title, description, date, updated, lang, track, tags, readingMinutes, image };
+  const { slug, title, description, date, updated, lang, track, tags, translation, readingMinutes, image } = post;
+  return { slug, title, description, date, updated, lang, track, tags, translation, readingMinutes, image };
 }
 
 /** All published posts, newest first */
@@ -86,6 +91,11 @@ export function getAllPosts(): Post[] {
     .map(readPost)
     .filter((post) => !post.draft)
     .sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
+}
+
+/** Each blog path that has a translation, mapped to it (the build stops if a pair is broken) */
+export function getTranslations() {
+  return postTranslations(getAllPosts());
 }
 
 export function getPost(slug: string): Post | undefined {

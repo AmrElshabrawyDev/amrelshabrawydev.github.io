@@ -16,6 +16,8 @@ interface PageSeo {
   locale?: "en_US" | "ar_EG";
   /** Set true when the title already contains the brand name */
   absoluteTitle?: boolean;
+  /** hreflang alternates as site-relative paths, e.g. { en: "/blog/a", ar: "/blog/b", "x-default": "/blog/a" } */
+  languages?: Record<string, string>;
 }
 
 /**
@@ -35,6 +37,7 @@ export function buildMetadata({
   modifiedTime,
   locale = "en_US",
   absoluteTitle = false,
+  languages,
 }: PageSeo): Metadata {
   const url = absoluteUrl(path);
   const fullTitle = absoluteTitle ? title : `${title} | ${SITE_NAME}`;
@@ -42,7 +45,12 @@ export function buildMetadata({
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,
-    alternates: { canonical: url },
+    alternates: {
+      canonical: url,
+      ...(languages && {
+        languages: Object.fromEntries(Object.entries(languages).map(([lang, href]) => [lang, absoluteUrl(href)])),
+      }),
+    },
     openGraph: {
       type,
       url,

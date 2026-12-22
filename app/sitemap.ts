@@ -1,7 +1,8 @@
 import { execSync } from "node:child_process";
 import { MetadataRoute } from "next";
 import { caseStudies } from "@/data/projects";
-import { getAllPosts } from "@/lib/blog";
+import { getAllPosts, getTranslations } from "@/lib/blog";
+import { languageAlternates } from "@/lib/i18n/pairs.mjs";
 import { SITE_URL as BASE_URL } from "@/lib/site";
 
 export const dynamic = "force-static";
@@ -53,12 +54,23 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
 
   // ── Blog posts (/blog/[slug]) ──────────────────────────────────────────────
-  const blogRoutes: MetadataRoute.Sitemap = getAllPosts().map((post) => ({
-    url: `${BASE_URL}/blog/${post.slug}`,
-    lastModified: new Date(post.updated ?? post.date),
-    changeFrequency: "monthly",
-    priority: 0.8,
-  }));
+  const translations = getTranslations();
+  const blogRoutes: MetadataRoute.Sitemap = getAllPosts().map((post) => {
+    const path = `/blog/${post.slug}`;
+    const languages = languageAlternates(path, post.lang, translations[path]);
+    return {
+      url: `${BASE_URL}${path}`,
+      lastModified: new Date(post.updated ?? post.date),
+      changeFrequency: "monthly",
+      priority: 0.8,
+      // hreflang pairs, so search engines show each reader the version in their language
+      ...(languages && {
+        alternates: {
+          languages: Object.fromEntries(Object.entries(languages).map(([lang, href]) => [lang, `${BASE_URL}${href}`])),
+        },
+      }),
+    };
+  });
 
   return [...staticRoutes, ...caseStudyRoutes, ...blogRoutes];
 }
