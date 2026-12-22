@@ -163,7 +163,7 @@ graph LR
     B --> C[Read data/ and content/]
     C --> D[Generate Static Pages]
     D --> E[out/ directory]
-    E --> F[gh-pages deploys to GitHub Pages]
+    E --> F[GitHub Actions deploys to GitHub Pages]
 ```
 
 1. **`pnpm build`** triggers Next.js static export (`output: "export"`)
@@ -171,7 +171,7 @@ graph LR
 3. **Static Generation**: `generateStaticParams()` builds a page for every case study and blog post
 4. **Output**: A fully static `out/` directory ready for deployment
 5. **URL check**: before deploying, `scripts/check-urls.mjs` confirms that every URL in `scripts/url-inventory.json` still has its page and its sitemap entry, and stops the deploy if one is missing. Add each new page to the inventory after it goes live.
-6. **`pnpm run deploy`**: Pushes the build to the `gh-pages` branch
+6. **Deploy**: a merge to `main` runs `.github/workflows/deploy.yml`, which publishes `out/` to GitHub Pages and then submits the pages to IndexNow
 
 Pages are exported as files (`blog.html`), so GitHub Pages answers `/blog` but not `/blog/`. The 404 page (`app/not-found.tsx`) sends any address that ends with `/` to the same address without it.
 
@@ -296,10 +296,15 @@ Preview helpers (add to any URL):
 
 ## 🚀 Deployment
 
-```bash
-# Deploys directly to GitHub Pages
-pnpm run deploy
-```
+Deploys run on GitHub Actions (`.github/workflows/deploy.yml`):
+
+- **Pull request**: tests, lint, types, build and the URL check. Nothing is published.
+- **Merge to `main`**: the same checks, then the build is published to GitHub Pages, then `scripts/indexnow.mjs` waits until each page serves the new build and submits it.
+- **Run again by hand**: Actions → "check and deploy" → Run workflow.
+
+Setup, once: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+
+To undo a bad deploy, revert the pull request; the revert deploys the previous version.
 
 ---
 
