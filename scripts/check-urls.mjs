@@ -1,7 +1,7 @@
 // ====================================
 // 🔗 Check that no public URL disappears
 // ====================================
-// Runs in "predeploy", after the build. scripts/url-inventory.json lists every
+// Runs after the build in .github/workflows/deploy.yml. scripts/url-inventory.json lists every
 // URL the live site has served. Each one must still have its page in out/ and
 // still be in the built sitemap, or the deploy stops: a missing page is a broken
 // link for visitors and a lost ranking on Google.
