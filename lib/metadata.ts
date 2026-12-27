@@ -3,6 +3,17 @@ import { buildMetadata } from "@/lib/seo";
 import { SITE_URL, SITE_NAME, SOCIAL, PROFILE_IMAGE, absoluteUrl } from "@/lib/site";
 import { caseStudies } from "@/data/projects";
 import type { FaqItem } from "@/data";
+import { languageAlternates } from "@/lib/i18n/pairs.mjs";
+import { pageTranslations, isArabicPath } from "@/lib/i18n/locale.mjs";
+import { pageTitle } from "@/lib/page-title.mjs";
+
+/** hreflang links for a page that exists in both languages */
+const pageLanguages = (path: string) =>
+  languageAlternates(path, isArabicPath(path) ? "ar" : "en", pageTranslations()[path]);
+
+const BRAND_AR = "عمرو الشبراوي";
+/** An Arabic title with the Arabic brand, when it fits in 60 characters */
+const arTitle = (title: string) => pageTitle(title, BRAND_AR).text;
 
 // ====================================
 // 📄 Page-Specific Metadata
@@ -16,6 +27,7 @@ export const homeMetadata: Metadata = buildMetadata({
     "Freelance React & Next.js developer in Egypt: fast, SEO-ready websites, online stores (Next.js & Salla) and web apps in Arabic & English. Free consultation.",
   path: "/",
   imageAlt: "Amr Elshabrawy — Freelance React & Next.js Developer",
+  languages: pageLanguages("/"),
 });
 
 export const aboutMetadata: Metadata = buildMetadata({
@@ -32,6 +44,7 @@ export const servicesMetadata: Metadata = buildMetadata({
     "Next.js business websites, Next.js & Salla stores, WordPress migration, dashboards, speed and technical SEO. Fixed quotes, Arabic & English.",
   path: "/services",
   image: "/og-services.jpg",
+  languages: pageLanguages("/services"),
 });
 
 export const workMetadata: Metadata = buildMetadata({
@@ -50,6 +63,44 @@ export const contactMetadata: Metadata = buildMetadata({
     "Tell me about your website, store or web app. I reply within 24 hours with honest advice and a fixed quote. WhatsApp, email or the contact form.",
   path: "/contact",
   image: "/og-contact.jpg",
+  languages: pageLanguages("/contact"),
+});
+
+// ── Arabic pages (/ar) ──────────────────────────────────────────────────────
+
+export const arHomeMetadata: Metadata = buildMetadata({
+  title: arTitle("تصميم مواقع ومتاجر إلكترونية بـ Next.js"),
+  absoluteTitle: true,
+  description:
+    "مطوّر مواقع مستقل من مصر: مواقع سريعة للشركات، ومتاجر Next.js وسلة، ونقل المواقع من ووردبريس دون خسارة ترتيبك في جوجل. بالعربية والإنجليزية، وبسعر ثابت.",
+  path: "/ar",
+  imageAlt: "عمرو الشبراوي، مطوّر مواقع React و Next.js",
+  locale: "ar_EG",
+  languages: pageLanguages("/ar"),
+});
+
+export const arServicesMetadata: Metadata = buildMetadata({
+  title: arTitle("خدمات تصميم المواقع والمتاجر الإلكترونية"),
+  absoluteTitle: true,
+  description:
+    "مواقع شركات بـ Next.js، ومتاجر إلكترونية وتخصيص ثيمات سلة، ونقل المواقع من ووردبريس، ولوحات تحكم، وتحسين السرعة والـ SEO. سعر ثابت قبل البدء.",
+  path: "/ar/services",
+  image: "/og-services.jpg",
+  locale: "ar_EG",
+  languages: pageLanguages("/ar/services"),
+});
+
+const AR_CONTACT_TITLE = arTitle("اطلب عرض سعر لموقعك أو متجرك");
+
+export const arContactMetadata: Metadata = buildMetadata({
+  title: AR_CONTACT_TITLE,
+  absoluteTitle: true,
+  description:
+    "حدّثني عن موقعك أو متجرك أو تطبيقك. أرد خلال 24 ساعة بنصيحة صادقة وسعر ثابت، عبر واتساب أو البريد أو نموذج التواصل.",
+  path: "/ar/contact",
+  image: "/og-contact.jpg",
+  locale: "ar_EG",
+  languages: pageLanguages("/ar/contact"),
 });
 
 export const blogMetadata: Metadata = buildMetadata({
@@ -158,16 +209,19 @@ export const professionalServiceSchema = {
 };
 
 // The contact page points at the business and its contact point defined above
-export const contactPageSchema = {
+const contactPageSchemaFor = (path: string, name: string, inLanguage: "en" | "ar") => ({
   "@context": "https://schema.org",
   "@type": "ContactPage",
-  "@id": `${absoluteUrl("/contact")}#webpage`,
-  url: absoluteUrl("/contact"),
-  name: CONTACT_TITLE,
+  "@id": `${absoluteUrl(path)}#webpage`,
+  url: absoluteUrl(path),
+  name,
   isPartOf: { "@id": `${SITE_URL}/#website` },
   about: { "@id": `${SITE_URL}/#service` },
-  inLanguage: "en",
-};
+  inLanguage,
+});
+
+export const contactPageSchema = contactPageSchemaFor("/contact", CONTACT_TITLE, "en");
+export const arContactPageSchema = contactPageSchemaFor("/ar/contact", AR_CONTACT_TITLE, "ar");
 
 export const portfolioSchema = {
   "@context": "https://schema.org",

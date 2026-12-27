@@ -4,20 +4,26 @@ import { useState } from "react";
 import { ArrowUpRight, Languages, Star } from "lucide-react";
 import { reviewCompletion, reviewSources, testimonialData } from "@/data";
 import { SectionHeader } from "@/components/ui/SectionHeader";
+import { REVIEW_SERVICE_AR, reviewDateAr } from "@/data/ar";
+import { UI } from "@/lib/i18n/ui";
+import type { Lang } from "@/lib/i18n/pairs.mjs";
+import type { ReviewSourceName } from "@/data";
 
-type Lang = "en" | "ar";
+const SOURCE_AR: Record<ReviewSourceName, string> = { Khamsat: "خمسات", Mostaql: "مستقل" };
 
 const Stars = ({
   rating,
+  label,
   className = "w-4 h-4",
 }: {
   rating: number;
+  label: string;
   className?: string;
 }) => (
   <span
     className="flex gap-0.5 text-warning"
     role="img"
-    aria-label={`${rating} out of 5 stars`}
+    aria-label={label}
   >
     {Array.from({ length: 5 }, (_, i) => (
       <Star
@@ -28,14 +34,20 @@ const Stars = ({
   </span>
 );
 
-/** Real Khamsat and Mostaql reviews: English translation by default, Arabic original on demand */
-export function ClientReviews({ className = "" }: { className?: string }) {
-  const [lang, setLang] = useState<Lang>("en");
+/**
+ * Real Khamsat and Mostaql reviews. On English pages: the English translation
+ * by default, the Arabic original on demand. On Arabic pages: the originals.
+ */
+export function ClientReviews({ className = "", lang: pageLang = "en" }: { className?: string; lang?: Lang }) {
+  const [lang, setLang] = useState<Lang>(pageLang);
+  const t = UI[pageLang].reviews;
 
   if (testimonialData.length === 0) return null;
 
   const totalReviews = reviewSources.reduce((sum, source) => sum + source.count, 0);
-  const sourceNames = reviewSources.map((source) => source.name).join(" and ");
+  const sourceNames = reviewSources
+    .map((source) => (pageLang === "ar" ? SOURCE_AR[source.name] : source.name))
+    .join(t.and);
 
   return (
     <section
@@ -43,9 +55,9 @@ export function ClientReviews({ className = "" }: { className?: string }) {
     >
       <div className="container-custom font-[family-name:var(--font-inter)]">
         <SectionHeader
-          eyebrow="Client reviews"
-          title="What clients say"
-          text={`Verified reviews from my ${sourceNames} profiles. Clients wrote them in Arabic — read the English translation or the original.`}
+          eyebrow={t.eyebrow}
+          title={t.title}
+          text={t.text(sourceNames)}
           asideFrom="lg"
           aside={
             <div className="flex flex-col sm:flex-row lg:flex-col xl:flex-row gap-4 shrink-0">
@@ -55,9 +67,9 @@ export function ClientReviews({ className = "" }: { className?: string }) {
                   {reviewSources[0].rating.toFixed(1)}
                 </span>
                 <span className="flex flex-col gap-1">
-                  <Stars rating={5} />
+                  <Stars rating={5} label={t.stars(5)} />
                   <span className="flex flex-wrap items-center gap-x-1 text-xs">
-                    {totalReviews} reviews · {reviewCompletion} orders completed
+                    {t.summary(totalReviews, reviewCompletion)}
                     {reviewSources.map((source) => (
                       <span key={source.name} className="flex items-center gap-x-1">
                         ·
@@ -76,10 +88,11 @@ export function ClientReviews({ className = "" }: { className?: string }) {
                 </span>
               </div>
 
-              {/* Language toggle */}
+              {/* Language toggle (English pages only: an Arabic page shows the originals) */}
+              {pageLang === "en" && (
               <div
                 role="group"
-                aria-label="Review language"
+                aria-label={t.languageAria}
                 className="flex items-center self-start sm:self-stretch lg:self-start xl:self-stretch border border-border-default"
               >
                 <Languages
@@ -108,6 +121,7 @@ export function ClientReviews({ className = "" }: { className?: string }) {
                   </button>
                 ))}
               </div>
+              )}
             </div>
           }
         />
@@ -122,7 +136,7 @@ export function ClientReviews({ className = "" }: { className?: string }) {
                   index === 0 ? "md:col-span-2" : ""
                 }`}
               >
-                <Stars rating={review.rating} />
+                <Stars rating={review.rating} label={t.stars(review.rating)} />
                 <blockquote
                   lang={lang}
                   dir={isArabic ? "rtl" : "ltr"}
@@ -134,9 +148,11 @@ export function ClientReviews({ className = "" }: { className?: string }) {
                     ? `«${review.original}»`
                     : `“${review.translation}”`}
                 </blockquote>
-                <p className="-mt-2 text-xs text-text-tertiary">
-                  {isArabic ? "Original review" : "Translated from Arabic"}
-                </p>
+                {pageLang === "en" && (
+                  <p className="-mt-2 text-xs text-text-tertiary">
+                    {isArabic ? t.original : t.translated}
+                  </p>
+                )}
                 <figcaption className="mt-auto pt-5 border-t border-border-subtle flex items-center gap-3">
                   <span
                     aria-hidden
@@ -149,7 +165,9 @@ export function ClientReviews({ className = "" }: { className?: string }) {
                       {review.name}
                     </span>
                     <span className="block text-text-tertiary truncate">
-                      {review.source} · {review.date} · {review.service}
+                      {pageLang === "ar"
+                        ? `${SOURCE_AR[review.source]} · ${reviewDateAr(review.date)} · ${REVIEW_SERVICE_AR[review.service] ?? review.service}`
+                        : `${review.source} · ${review.date} · ${review.service}`}
                     </span>
                   </span>
                 </figcaption>

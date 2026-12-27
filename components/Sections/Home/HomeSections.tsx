@@ -1,35 +1,40 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { SectionHeader } from "@/components/ui/SectionHeader";
-import { heroData, serviceData, processData, faqData } from "@/data";
+import { heroData } from "@/data";
+import { localizedContent } from "@/data/ar";
+import { UI } from "@/lib/i18n/ui";
+import { localizedHref } from "@/lib/i18n/locale.mjs";
+import type { Lang } from "@/lib/i18n/pairs.mjs";
 import { featuredCaseStudies } from "@/data/projects";
 import type { PostMeta } from "@/lib/blog";
 import { CaseStudyCard } from "@/components/Sections/CaseStudies/CaseStudyCard";
 import { PostCard } from "@/components/Blog/PostCard";
 
-export function StatsBar() {
+export function StatsBar({ lang = "en" }: { lang?: Lang }) {
+  const t = UI[lang].stats;
   const stats = [
-    { value: heroData.stats.yearsOfExperience, label: "Years of experience" },
-    { value: heroData.stats.projectsCompleted, label: "Projects delivered" },
-    { value: heroData.stats.happyClients, label: "Happy clients" },
-    { value: "AR · EN", label: "Arabic & English sites" },
+    { value: heroData.stats.yearsOfExperience, label: t.years },
+    { value: heroData.stats.projectsCompleted, label: t.projects },
+    { value: heroData.stats.happyClients, label: t.clients },
+    { value: "AR · EN", label: t.bilingual },
   ];
 
   return (
     <section
-      aria-label="Key numbers"
+      aria-label={t.aria}
       className="bg-bg-base border-y border-border-subtle"
     >
       <dl className="container-custom grid grid-cols-2 md:grid-cols-4">
         {stats.map((stat) => (
           <div
             key={stat.label}
-            className="py-8 px-4 text-center flex flex-col-reverse justify-center border-border-subtle not-last:border-r max-md:nth-2:border-r-0 max-md:nth-[n+3]:border-t"
+            className="py-8 px-4 text-center flex flex-col-reverse justify-center border-border-subtle not-last:border-e max-md:nth-2:border-e-0 max-md:nth-[n+3]:border-t"
           >
             <dt className="text-[11px] uppercase tracking-widest text-text-tertiary mt-2">
               {stat.label}
             </dt>
-            <dd className="text-3xl md:text-4xl font-black text-primary font-heading">
+            <dd dir="ltr" className="text-3xl md:text-4xl font-black text-primary font-heading">
               {stat.value}
             </dd>
           </div>
@@ -39,21 +44,23 @@ export function StatsBar() {
   );
 }
 
-export function ServicesPreview() {
+export function ServicesPreview({ lang = "en" }: { lang?: Lang }) {
+  const t = UI[lang].home;
+  const { services } = localizedContent(lang);
   return (
     <section className="py-24 bg-bg-base">
       <div className="container-custom">
         <SectionHeader
-          eyebrow="Services"
-          title="What I can build for you"
-          text="From a fast business website to a full online store — built to rank on Google and turn visitors into customers."
-          link={{ href: "/services", label: "All services" }}
+          eyebrow={t.servicesEyebrow}
+          title={t.servicesTitle}
+          text={t.servicesText}
+          link={{ href: localizedHref(lang, "/services"), label: t.allServices }}
         />
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {serviceData.map((service) => (
+          {services.map((service) => (
             <Link
               key={service.title}
-              href="/services"
+              href={localizedHref(lang, "/services")}
               className="terminal-card group p-6 flex flex-col gap-4 text-text-secondary hover:text-text-secondary"
             >
               <div className="text-info">{service.icon}</div>
@@ -71,17 +78,19 @@ export function ServicesPreview() {
   );
 }
 
-export function FeaturedWork() {
+export function FeaturedWork({ lang = "en" }: { lang?: Lang }) {
+  const t = UI[lang].home;
   return (
     <section className="py-24 bg-bg-base border-t border-border-subtle">
       <div className="container-custom">
         <SectionHeader
-          eyebrow="Selected work"
-          title="Recent client projects"
-          text="Real businesses, real problems solved — from saving a Kuwaiti company's Google rankings to a full digital marketplace."
-          link={{ href: "/work", label: "All case studies" }}
+          eyebrow={t.workEyebrow}
+          title={t.workTitle}
+          text={t.workText}
+          link={{ href: "/work", label: t.allWork }}
         />
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        {/* Case studies are in English for now; lang tells readers and search engines */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8" lang={lang === "en" ? undefined : "en"} dir={lang === "en" ? undefined : "ltr"}>
           {featuredCaseStudies.slice(0, 4).map((study) => (
             <CaseStudyCard key={study.slug} study={study} headingLevel="h3" />
           ))}
@@ -91,17 +100,19 @@ export function FeaturedWork() {
   );
 }
 
-export function ProcessSection() {
+export function ProcessSection({ lang = "en" }: { lang?: Lang }) {
+  const t = UI[lang].home;
+  const { process } = localizedContent(lang);
   return (
     <section className="py-24 bg-bg-base border-t border-border-subtle">
       <div className="container-custom">
         <SectionHeader
-          eyebrow="How it works"
-          title="A simple, transparent process"
-          text="You always know what's happening, what it costs and when it's ready."
+          eyebrow={t.processEyebrow}
+          title={t.processTitle}
+          text={t.processText}
         />
         <ol className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {processData.map((item) => (
+          {process.map((item) => (
             <li key={item.step} className="terminal-card p-6">
               <div className="text-4xl font-black font-heading text-primary/60 mb-4">
                 {item.step}
@@ -121,16 +132,17 @@ export function ProcessSection() {
 }
 
 /** Renders only once real testimonials are added in data/index.tsx */
-export function LatestPosts({ posts }: { posts: PostMeta[] }) {
+export function LatestPosts({ posts, lang = "en" }: { posts: PostMeta[]; lang?: Lang }) {
   if (posts.length === 0) return null;
+  const t = UI[lang].home;
 
   return (
     <section className="py-24 bg-bg-base border-t border-border-subtle">
       <div className="container-custom">
         <SectionHeader
-          eyebrow="From the blog"
-          title="Guides & insights"
-          link={{ href: "/blog", label: "All articles" }}
+          eyebrow={t.blogEyebrow}
+          title={t.blogTitle}
+          link={{ href: "/blog", label: t.allArticles }}
         />
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {posts.map((post) => (
@@ -142,13 +154,15 @@ export function LatestPosts({ posts }: { posts: PostMeta[] }) {
   );
 }
 
-export function FaqSection() {
+export function FaqSection({ lang = "en" }: { lang?: Lang }) {
+  const t = UI[lang].home;
+  const { faq } = localizedContent(lang);
   return (
     <section className="py-24 bg-bg-base border-t border-border-subtle">
       <div className="container-custom max-w-4xl!">
-        <SectionHeader eyebrow="FAQ" title="Questions clients ask" />
+        <SectionHeader eyebrow={t.faqEyebrow} title={t.faqTitle} />
         <div className="divide-y divide-border-default border-y border-border-default">
-          {faqData.map((item) => (
+          {faq.map((item) => (
             <details key={item.question} className="group py-5">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-[family-name:var(--font-inter)] text-lg font-semibold text-text-primary [&::-webkit-details-marker]:hidden">
                 {item.question}

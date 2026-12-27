@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   Mail,
   MessageCircle,
@@ -9,17 +10,14 @@ import {
   FileText,
   Rss,
 } from "lucide-react";
-import { personalInfo, serviceData, socialLinks } from "@/data";
+import { personalInfo, socialLinks } from "@/data";
+import { localizedContent, serviceAnchor } from "@/data/ar";
 import { featuredCaseStudies, shortTitle } from "@/data/projects";
 import { SOCIAL, phoneDisplay, whatsappLink } from "@/lib/site";
-import { generateSlug } from "@/lib/utils";
+import { isArabicPath, localizedHref } from "@/lib/i18n/locale.mjs";
+import { UI } from "@/lib/i18n/ui";
 import { trackLead } from "@/lib/analytics";
 import { LogoIcon } from "@/components/ui/LogoIcon";
-
-const serviceLinks = serviceData.slice(0, 4).map((service) => ({
-  label: service.title,
-  href: `/services#${generateSlug(service.title)}`,
-}));
 
 const workLinks = featuredCaseStudies.slice(0, 4).map((study) => ({
   // "Kosovo Travels — Travel & Booking…" → "Kosovo Travels"
@@ -58,7 +56,7 @@ function FooterColumn({
               href={more.href}
               className="text-sm font-semibold text-primary hover:text-secondary"
             >
-              {more.label} →
+              {more.label} <span className="inline-block rtl:rotate-180">→</span>
             </Link>
           </li>
         )}
@@ -69,6 +67,13 @@ function FooterColumn({
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
+  const lang = isArabicPath(usePathname()) ? "ar" : "en";
+  const t = UI[lang].footer;
+  const { services, availability } = localizedContent(lang);
+  const serviceLinks = services.slice(0, 4).map((service, index) => ({
+    label: service.title,
+    href: localizedHref(lang, `/services#${serviceAnchor(index)}`),
+  }));
 
   return (
     <footer className="w-full bg-bg-base border-t border-border-default font-[family-name:var(--font-inter)]">
@@ -77,9 +82,9 @@ export function Footer() {
           {/* Brand */}
           <div className="space-y-5 sm:col-span-2 lg:col-span-1">
             <Link
-              href="/"
+              href={localizedHref(lang, "/")}
               className="inline-flex items-center gap-3"
-              aria-label="Home"
+              aria-label={t.homeAria}
             >
               <LogoIcon className="w-11 h-11" />
               <span className="text-lg font-bold text-text-primary">
@@ -87,30 +92,29 @@ export function Footer() {
               </span>
             </Link>
             <p className="text-sm! leading-relaxed text-text-secondary max-w-xs">
-              Freelance React &amp; Next.js developer building fast, SEO-ready
-              websites, online stores and web apps — in Arabic &amp; English.
+              {t.about}
             </p>
             <p className="inline-flex items-center gap-2 border border-success/30 bg-success/10 px-3 py-1.5 text-xs! font-semibold text-success!">
               <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
-              {personalInfo.availability}
+              {availability}
             </p>
           </div>
 
           <FooterColumn
-            title="Services"
+            title={t.services}
             links={serviceLinks}
-            more={{ label: "All services", href: "/services" }}
+            more={{ label: t.allServices, href: localizedHref(lang, "/services") }}
           />
           <FooterColumn
-            title="Work"
+            title={t.work}
             links={workLinks}
-            more={{ label: "All case studies", href: "/work" }}
+            more={{ label: t.allWork, href: "/work" }}
           />
 
           {/* Contact */}
           <div>
             <h2 className="font-mono text-xs! font-bold uppercase tracking-[0.2em] text-secondary mb-5">
-              Contact
+              {t.contact}
             </h2>
             <ul className="space-y-4 text-sm">
               <li>
@@ -125,7 +129,7 @@ export function Footer() {
               </li>
               <li>
                 <a
-                  href={whatsappLink()}
+                  href={whatsappLink(UI[lang].whatsappText)}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => trackLead("whatsapp_footer")}
@@ -137,11 +141,11 @@ export function Footer() {
               </li>
               <li className="flex items-center gap-3 text-text-secondary">
                 <MapPin className="w-4 h-4 shrink-0" />
-                Cairo, Egypt — working worldwide
+                {t.location}
               </li>
               <li className="flex items-center gap-3 text-text-secondary">
                 <Clock className="w-4 h-4 shrink-0" />
-                Replies within 24 hours
+                {t.replies}
               </li>
             </ul>
           </div>
@@ -151,21 +155,21 @@ export function Footer() {
       {/* Bottom bar — extra bottom padding keeps the icons clear of the floating WhatsApp button */}
       <div className="border-t border-border-subtle">
         <div className="container-custom py-6 pb-24 sm:pb-6 flex flex-col-reverse sm:flex-row items-center justify-between gap-5">
-          <p className="text-xs! text-text-tertiary text-center sm:text-left">
-            © {currentYear} {personalInfo.name}. All rights reserved.
+          <p className="text-xs! text-text-tertiary text-center sm:text-start rtl:sm:mr-36">
+            © {currentYear} {personalInfo.name}. {t.rights}
           </p>
 
-          <div className="flex items-center gap-5 sm:mr-36">
+          <div className="flex items-center gap-5 sm:mr-36 rtl:sm:mr-0">
             <Link
               href="/blog"
               className="text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-primary"
             >
-              Blog
+              {t.blog}
             </Link>
             <a
               href="/rss.xml"
-              aria-label="RSS feed"
-              title="RSS feed"
+              aria-label={t.rss}
+              title={t.rss}
               className="text-text-tertiary hover:text-warning"
             >
               <Rss className="w-4 h-4" />

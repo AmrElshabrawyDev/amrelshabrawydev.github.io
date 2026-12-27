@@ -1,7 +1,8 @@
 import { execSync } from "node:child_process";
 import { MetadataRoute } from "next";
 import { caseStudies } from "@/data/projects";
-import { getAllPosts, getTranslations } from "@/lib/blog";
+import { getAllPosts } from "@/lib/blog";
+import { getTranslations } from "@/lib/i18n/translations";
 import { languageAlternates } from "@/lib/i18n/pairs.mjs";
 import { SITE_URL as BASE_URL } from "@/lib/site";
 
@@ -30,6 +31,23 @@ const PAGES_DATE = lastChanged(["app", "components", "data"]);
 const WORK_DATE = lastChanged(["data/projects.ts", "app/work"]);
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  const translations = getTranslations();
+  /** hreflang pairs, so search engines show each reader the version in their language */
+  const withAlternates = (path: string) => {
+    const translation = translations[path];
+    // A page is in the other language from its translation (Arabic posts live outside /ar)
+    const languages = translation && languageAlternates(path, translation.lang === "ar" ? "en" : "ar", translation);
+    return languages
+      ? {
+          alternates: {
+            languages: Object.fromEntries(
+              Object.entries(languages).map(([lang, href]) => [lang, `${BASE_URL}${href === "/" ? "" : href}`]),
+            ),
+          },
+        }
+      : {};
+  };
+
   // ── Static routes ──────────────────────────────────────────────────────────
   const staticRoutes: MetadataRoute.Sitemap = [
     { path: "", changeFrequency: "monthly", priority: 1.0 },
@@ -38,11 +56,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/blog", changeFrequency: "weekly", priority: 0.8 },
     { path: "/about", changeFrequency: "monthly", priority: 0.7 },
     { path: "/contact", changeFrequency: "yearly", priority: 0.7 },
+    // Arabic versions (/ar): same priority as their English page
+    { path: "/ar", changeFrequency: "monthly", priority: 1.0 },
+    { path: "/ar/services", changeFrequency: "monthly", priority: 0.9 },
+    { path: "/ar/contact", changeFrequency: "yearly", priority: 0.7 },
   ].map(({ path, changeFrequency, priority }) => ({
     url: `${BASE_URL}${path}`,
     lastModified: PAGES_DATE,
     changeFrequency: changeFrequency as "monthly" | "weekly" | "yearly",
     priority,
+    ...withAlternates(path || "/"),
   }));
 
   // ── Case studies (/work/[slug]) ────────────────────────────────────────────
@@ -54,23 +77,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
 
   // ── Blog posts (/blog/[slug]) ──────────────────────────────────────────────
-  const translations = getTranslations();
-  const blogRoutes: MetadataRoute.Sitemap = getAllPosts().map((post) => {
-    const path = `/blog/${post.slug}`;
-    const languages = languageAlternates(path, post.lang, translations[path]);
-    return {
-      url: `${BASE_URL}${path}`,
-      lastModified: new Date(post.updated ?? post.date),
-      changeFrequency: "monthly",
-      priority: 0.8,
-      // hreflang pairs, so search engines show each reader the version in their language
-      ...(languages && {
-        alternates: {
-          languages: Object.fromEntries(Object.entries(languages).map(([lang, href]) => [lang, `${BASE_URL}${href}`])),
-        },
-      }),
-    };
-  });
+  const blogRoutes: MetadataRoute.Sitemap = getAllPosts().map((post) => ({
+    url: `${BASE_URL}/blog/${post.slug}`,
+    lastModified: new Date(post.updated ?? post.date),
+    changeFrequency: "monthly",
+    priority: 0.8,
+    ...withAlternates(`/blog/${post.slug}`),
+  }));
 
   return [...staticRoutes, ...caseStudyRoutes, ...blogRoutes];
 }

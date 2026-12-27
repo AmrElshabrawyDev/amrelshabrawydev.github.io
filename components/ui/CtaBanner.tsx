@@ -4,6 +4,8 @@ import Link from "next/link";
 import { ArrowRight, MessageCircle } from "lucide-react";
 import { whatsappLink } from "@/lib/site";
 import { trackLead } from "@/lib/analytics";
+import { localizedHref } from "@/lib/i18n/locale.mjs";
+import { UI } from "@/lib/i18n/ui";
 
 interface CtaBannerProps {
   title?: string;
@@ -46,14 +48,14 @@ export function CtaBanner({
         </div>
         <div className="flex flex-col sm:flex-row gap-3 shrink-0">
           <Link
-            href="/contact"
+            href={localizedHref(lang, "/contact")}
             className="btn-primary"
             onClick={() => trackLead(`contact_${source}`)}
           >
             {t.quote} <ArrowRight className="w-4 h-4 rtl:rotate-180" />
           </Link>
           <a
-            href={whatsappLink(whatsappText)}
+            href={whatsappLink(whatsappText ?? UI[lang].whatsappText)}
             target="_blank"
             rel="noopener noreferrer"
             className="btn-outline"

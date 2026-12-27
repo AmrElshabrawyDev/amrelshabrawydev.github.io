@@ -2,7 +2,6 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 import { toTrack } from "@/lib/blog-tracks.mjs";
-import { postTranslations } from "@/lib/i18n/pairs.mjs";
 
 /*
  * Blog posts live in /content/blog/<slug>.md
@@ -91,11 +90,6 @@ export function getAllPosts(): Post[] {
     .map(readPost)
     .filter((post) => !post.draft)
     .sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
-}
-
-/** Each blog path that has a translation, mapped to it (the build stops if a pair is broken) */
-export function getTranslations() {
-  return postTranslations(getAllPosts());
 }
 
 export function getPost(slug: string): Post | undefined {

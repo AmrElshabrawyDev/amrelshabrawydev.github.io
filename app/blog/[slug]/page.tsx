@@ -10,7 +10,8 @@ import rehypePrettyCode, { type Options as PrettyCodeOptions } from "rehype-pret
 import type { ThemeRegistrationRaw } from "shiki";
 import codeTheme from "@/lib/code-theme.json";
 import { rehypeCollectHeadings } from "@/lib/headings.mjs";
-import { getAllPosts, getPost, getTranslations, formatPostDate } from "@/lib/blog";
+import { getAllPosts, getPost, formatPostDate } from "@/lib/blog";
+import { getTranslations } from "@/lib/i18n/translations";
 import { languageAlternates } from "@/lib/i18n/pairs.mjs";
 import { relatedPosts } from "@/lib/blog-tracks.mjs";
 import { buildMetadata, jsonLd } from "@/lib/seo";

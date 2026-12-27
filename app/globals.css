@@ -412,6 +412,15 @@
   font-family: var(--font-cairo), system-ui, sans-serif;
 }
 
+/* Arabic pages (/ar, lang set on <html> before the first paint): Cairo for
+   all text, except code and blocks marked lang="en"; and no letter-spacing,
+   which pulls Arabic letters apart */
+html[lang="ar"] body,
+html[lang="ar"] body *:not(code, pre, kbd, samp, [lang="en"], [lang="en"] *) {
+  font-family: var(--font-cairo), system-ui, sans-serif !important;
+  letter-spacing: normal !important;
+}
+
 .prose-article h2,
 .prose-article h3 {
   /* land below the sticky header when opened from a "#" link */

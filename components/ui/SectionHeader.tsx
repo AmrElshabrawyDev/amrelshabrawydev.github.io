@@ -45,7 +45,7 @@ export function SectionHeader({
           href={link.href}
           className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider shrink-0"
         >
-          {link.label} <ArrowRight className="w-4 h-4" />
+          {link.label} <ArrowRight className="w-4 h-4 rtl:rotate-180" />
         </Link>
       )}
       {aside}

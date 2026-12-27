@@ -9,20 +9,20 @@ import {
   Download,
   MessageCircle,
 } from "lucide-react";
-import { heroData, personalInfo } from "@/data";
+import { personalInfo } from "@/data";
+import { localizedContent } from "@/data/ar";
+import { UI } from "@/lib/i18n/ui";
+import { localizedHref } from "@/lib/i18n/locale.mjs";
+import type { Lang } from "@/lib/i18n/pairs.mjs";
 import { featuredCaseStudies } from "@/data/projects";
 import { PROFILE_IMAGE, whatsappLink } from "@/lib/site";
 import { trackLead } from "@/lib/analytics";
 import { HeroScene } from "./Hero3D/HeroScene";
 
-const trustPoints = [
-  "Arabic & English",
-  "SEO-ready from day one",
-  "Fixed-price quotes",
-];
-
-export function HeroSection() {
+export function HeroSection({ lang = "en" }: { lang?: Lang }) {
   const latest = featuredCaseStudies[0];
+  const t = UI[lang].hero;
+  const { hero: heroData, availability } = localizedContent(lang);
 
   // Entrance animation is pure CSS (.hero-in) so the text paints without
   // waiting for JavaScript — it's the page's Largest Contentful Paint.
@@ -72,7 +72,7 @@ export function HeroSection() {
               <span className="absolute inline-flex w-full h-full rounded-full bg-success opacity-75 animate-ping" />
               <span className="relative inline-flex w-2 h-2 rounded-full bg-success" />
             </span>
-            {personalInfo.availability} · Cairo, Egypt — remote worldwide
+            {availability} · {t.location}
           </p>
 
           <h1
@@ -80,12 +80,12 @@ export function HeroSection() {
             {...reveal(1)}
           >
             <span className="block font-mono text-sm md:text-base font-bold tracking-[0.2em] uppercase text-primary mb-5">
-              Freelance React &amp; Next.js Developer
+              {t.eyebrow}
             </span>
             <span className="block text-[2.6rem] leading-[1.05] sm:text-6xl lg:text-[4.25rem] font-extrabold text-text-primary">
-              Fast websites that turn visitors into{" "}
+              {t.headline}{" "}
               <span className="bg-linear-to-r from-primary via-secondary to-info bg-clip-text text-transparent">
-                clients
+                {t.highlight}
               </span>
             </span>
           </h1>
@@ -102,11 +102,11 @@ export function HeroSection() {
             {...reveal(3)}
           >
             <Link
-              href="/contact"
+              href={localizedHref(lang, "/contact")}
               className="btn-primary h-14! px-7! text-base!"
               onClick={() => trackLead("contact_hero")}
             >
-              {heroData.secondaryCTA} <ArrowRight className="w-4 h-4" />
+              {heroData.secondaryCTA} <ArrowRight className="w-4 h-4 rtl:rotate-180" />
             </Link>
             <Link href="/work" className="btn-outline h-14! px-7! text-base!">
               {heroData.primaryCTA}
@@ -118,20 +118,20 @@ export function HeroSection() {
             {...reveal(4)}
           >
             <a
-              href={whatsappLink()}
+              href={whatsappLink(UI[lang].whatsappText)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 text-success hover:text-success hover:brightness-125"
               onClick={() => trackLead("whatsapp_hero")}
             >
-              <MessageCircle className="w-4 h-4" /> WhatsApp me
+              <MessageCircle className="w-4 h-4" /> {t.whatsapp}
             </a>
             <a
               href={personalInfo.resume}
               download
               className="inline-flex items-center gap-2 text-text-secondary hover:text-primary"
             >
-              <Download className="w-4 h-4" /> Download CV (PDF)
+              <Download className="w-4 h-4" /> {t.downloadCv}
             </a>
           </div>
 
@@ -139,7 +139,7 @@ export function HeroSection() {
             className="hero-in mt-10 flex flex-wrap gap-x-6 gap-y-3 text-sm text-text-secondary"
             {...reveal(5)}
           >
-            {trustPoints.map((point) => (
+            {t.trustPoints.map((point) => (
               <li key={point} className="flex items-center gap-2">
                 <Check className="w-4 h-4 text-success" />
                 {point}
@@ -165,7 +165,7 @@ export function HeroSection() {
               className="object-cover"
             />
             <div className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-bg-base/95 via-bg-base/40 to-transparent" />
-            <div className="absolute left-5 right-5 bottom-5 font-[family-name:var(--font-inter)]">
+            <div className="absolute inset-x-5 bottom-5 font-[family-name:var(--font-inter)]">
               <p className="text-xl! font-bold text-text-primary">
                 {personalInfo.name}
               </p>
@@ -182,9 +182,9 @@ export function HeroSection() {
               className="group mt-4 flex flex-col lg:absolute lg:mt-0 lg:-left-10 lg:top-8 lg:max-w-[250px] border border-border-default bg-bg-base/90 backdrop-blur-md p-4 shadow-xl font-[family-name:var(--font-inter)] text-text-secondary hover:text-text-secondary hover:border-primary transition-colors"
             >
               <span className="block font-mono text-[10px] font-bold uppercase tracking-widest text-secondary mb-1.5">
-                Latest case study
+                {t.latestCaseStudy}
               </span>
-              <span className="flex items-start gap-1 text-sm font-semibold text-text-primary leading-snug">
+              <span className="flex items-start gap-1 text-sm font-semibold text-text-primary leading-snug" lang={lang === "en" ? undefined : "en"}>
                 {latest.client.split(" (")[0]} — {latest.services[0]}
                 <ArrowUpRight className="w-4 h-4 shrink-0 text-primary transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </span>
@@ -197,7 +197,7 @@ export function HeroSection() {
               {heroData.stats.yearsOfExperience}
             </p>
             <p className="text-[11px]! uppercase tracking-widest text-text-tertiary mt-1">
-              Years building for the web
+              {t.yearsLabel}
             </p>
           </div>
         </div>
