@@ -3,11 +3,13 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, ArrowRight, MessageCircle } from "lucide-react";
+import { Menu, X, ArrowRight, MessageCircle, Languages } from "lucide-react";
 import { personalInfo } from "@/data";
 import { whatsappLink } from "@/lib/site";
 import { trackLead } from "@/lib/analytics";
 import { LogoIcon } from "../ui/LogoIcon";
+import { LANGUAGE_LINK } from "@/lib/i18n/language-link";
+import type { Translation } from "@/lib/i18n/pairs.mjs";
 
 const navLinks = [
   { href: "/services", label: "Services" },
@@ -16,7 +18,8 @@ const navLinks = [
   { href: "/blog", label: "Blog" },
 ];
 
-export function Navbar() {
+/** `translations` maps a page path to the same page in the other language; pages without one show no button */
+export function Navbar({ translations = {} }: { translations?: Record<string, Translation> }) {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
@@ -44,6 +47,8 @@ export function Navbar() {
   }, []);
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const translation = translations[pathname];
+  const languageLink = translation && LANGUAGE_LINK[translation.lang];
 
   return (
     <header
@@ -102,6 +107,18 @@ export function Navbar() {
         </ul>
 
         <div className="hidden lg:flex items-center gap-3 shrink-0">
+          {translation && languageLink && (
+            <Link
+              href={translation.href}
+              hrefLang={translation.lang}
+              lang={translation.lang}
+              aria-label={languageLink.ariaLabel}
+              className="inline-flex items-center gap-2 h-11 px-4 rounded-md border border-border-default text-sm font-semibold text-text-secondary hover:text-text-primary hover:border-primary transition-colors"
+            >
+              <Languages className="w-4 h-4" aria-hidden />
+              {languageLink.label}
+            </Link>
+          )}
           <Link
             href="/contact"
             className="btn-primary h-11! px-5! text-xs!"
@@ -154,6 +171,17 @@ export function Navbar() {
             </ul>
 
             <div className="flex flex-col gap-3">
+              {translation && languageLink && (
+                <Link
+                  href={translation.href}
+                  hrefLang={translation.lang}
+                  lang={translation.lang}
+                  aria-label={languageLink.ariaLabel}
+                  className="btn-outline h-14!"
+                >
+                  <Languages className="w-4 h-4" aria-hidden /> {languageLink.label}
+                </Link>
+              )}
               <Link
                 href="/contact"
                 className="btn-primary h-14!"
