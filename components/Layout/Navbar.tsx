@@ -10,13 +10,15 @@ import { trackLead } from "@/lib/analytics";
 import { LogoIcon } from "../ui/LogoIcon";
 import { LANGUAGE_LINK } from "@/lib/i18n/language-link";
 import type { Translation } from "@/lib/i18n/pairs.mjs";
+import { isArabicPath, localizedHref } from "@/lib/i18n/locale.mjs";
+import { UI } from "@/lib/i18n/ui";
 
-const navLinks = [
-  { href: "/services", label: "Services" },
-  { href: "/work", label: "Work" },
-  { href: "/about", label: "About" },
-  { href: "/blog", label: "Blog" },
-];
+const NAV_KEYS = [
+  { href: "/services", key: "services" },
+  { href: "/work", key: "work" },
+  { href: "/about", key: "about" },
+  { href: "/blog", key: "blog" },
+] as const;
 
 /** `translations` maps a page path to the same page in the other language; pages without one show no button */
 export function Navbar({ translations = {} }: { translations?: Record<string, Translation> }) {
@@ -46,6 +48,12 @@ export function Navbar({ translations = {} }: { translations?: Record<string, Tr
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const lang = isArabicPath(pathname) ? "ar" : "en";
+  const t = UI[lang].nav;
+  // Arabic pages link to the Arabic version of a page when it exists
+  const navLinks = NAV_KEYS.map(({ href, key }) => ({ href: localizedHref(lang, href), label: t[key] }));
+  const homeHref = localizedHref(lang, "/");
+  const contactHref = localizedHref(lang, "/contact");
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   const translation = translations[pathname];
   const languageLink = translation && LANGUAGE_LINK[translation.lang];
@@ -62,11 +70,11 @@ export function Navbar({ translations = {} }: { translations?: Record<string, Tr
       }`}
     >
       <nav
-        aria-label="Main"
+        aria-label={t.mainAria}
         className="container-custom h-20 flex items-center justify-between gap-6 font-[family-name:var(--font-inter)]"
       >
         {/* Logo */}
-        <Link href="/" className="flex items-center gap-3 shrink-0" aria-label={`${personalInfo.name} — home`}>
+        <Link href={homeHref} className="flex items-center gap-3 shrink-0" aria-label={`${personalInfo.name} ${t.homeAria}`}>
           <LogoIcon
             className="w-10 h-10 transition-transform duration-200 hover:scale-105"
             // the intro film's logo flies here
@@ -75,7 +83,7 @@ export function Navbar({ translations = {} }: { translations?: Record<string, Tr
           <span className="flex flex-col leading-tight">
             <span className="text-base font-bold text-text-primary">{personalInfo.name}</span>
             <span className="font-mono text-[11px] tracking-wider text-text-tertiary">
-              React &amp; Next.js developer
+              {t.tagline}
             </span>
           </span>
         </Link>
@@ -96,7 +104,7 @@ export function Navbar({ translations = {} }: { translations?: Record<string, Tr
                   {link.label}
                   <span
                     aria-hidden
-                    className={`absolute left-4 right-4 -bottom-0.5 h-0.5 bg-primary transition-transform duration-200 origin-left ${
+                    className={`absolute inset-x-4 -bottom-0.5 h-0.5 bg-primary transition-transform duration-200 origin-left rtl:origin-right ${
                       active ? "scale-x-100" : "scale-x-0"
                     }`}
                   />
@@ -120,11 +128,11 @@ export function Navbar({ translations = {} }: { translations?: Record<string, Tr
             </Link>
           )}
           <Link
-            href="/contact"
+            href={contactHref}
             className="btn-primary h-11! px-5! text-xs!"
             onClick={() => trackLead("contact_header")}
           >
-            Start a project <ArrowRight className="w-4 h-4" />
+            {t.startProject} <ArrowRight className="w-4 h-4 rtl:rotate-180" />
           </Link>
         </div>
 
@@ -132,8 +140,8 @@ export function Navbar({ translations = {} }: { translations?: Record<string, Tr
         <button
           type="button"
           onClick={() => setIsOpen((open) => !open)}
-          className="lg:hidden p-2 -mr-2 text-text-primary hover:text-primary transition-colors"
-          aria-label={isOpen ? "Close menu" : "Open menu"}
+          className="lg:hidden p-2 -me-2 text-text-primary hover:text-primary transition-colors"
+          aria-label={isOpen ? t.closeMenu : t.openMenu}
           aria-expanded={isOpen}
           aria-controls="mobile-menu"
         >
@@ -149,9 +157,9 @@ export function Navbar({ translations = {} }: { translations?: Record<string, Tr
         >
           <div className="container-custom py-8 flex flex-col gap-8">
             <ul className="flex flex-col">
-              {[{ href: "/", label: "Home" }, ...navLinks, { href: "/contact", label: "Contact" }].map(
+              {[{ href: homeHref, label: t.home }, ...navLinks, { href: contactHref, label: t.contact }].map(
                 (link) => {
-                  const active = link.href === "/" ? pathname === "/" : isActive(link.href);
+                  const active = link.href === homeHref ? pathname === homeHref : isActive(link.href);
                   return (
                     <li key={link.href} className="border-b border-border-subtle">
                       <Link
@@ -183,14 +191,14 @@ export function Navbar({ translations = {} }: { translations?: Record<string, Tr
                 </Link>
               )}
               <Link
-                href="/contact"
+                href={contactHref}
                 className="btn-primary h-14!"
                 onClick={() => trackLead("contact_mobile_menu")}
               >
-                Start a project <ArrowRight className="w-4 h-4" />
+                {t.startProject} <ArrowRight className="w-4 h-4 rtl:rotate-180" />
               </Link>
               <a
-                href={whatsappLink()}
+                href={whatsappLink(UI[lang].whatsappText)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-outline h-14! border-success/60! text-success!"

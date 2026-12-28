@@ -20,6 +20,8 @@ import { SOCIAL, phoneDisplay, whatsappLink } from "@/lib/site";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { useSectionReveal } from "@/lib/hooks/useSectionReveal";
 import { trackLead } from "@/lib/analytics";
+import { UI } from "@/lib/i18n/ui";
+import type { Lang } from "@/lib/i18n/pairs.mjs";
 
 interface FormData {
   name: string;
@@ -44,29 +46,6 @@ const emptyForm: FormData = {
 const LIMITS = { name: 80, email: 120, message: 4000 };
 const SEND_THROTTLE_MS = 30_000;
 
-const projectTypes = [
-  "Business website",
-  "Online store (Next.js or Salla)",
-  "WordPress → Next.js migration",
-  "Web app / dashboard",
-  "Speed or SEO fix",
-  "Something else",
-];
-
-const budgets = [
-  "Under $500",
-  "$500 – $1,500",
-  "$1,500 – $5,000",
-  "$5,000+",
-  "Not sure yet",
-];
-
-const nextSteps = [
-  "I read your message and reply within 24 hours.",
-  "A short call or chat to understand your goals.",
-  "A fixed price and timeline in writing — no surprises.",
-];
-
 const fieldClass =
   "w-full bg-bg-base border border-border-default px-4 py-3 text-base text-text-primary placeholder:text-text-tertiary focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors";
 
@@ -78,7 +57,8 @@ function Field({
 }: {
   id: string;
   label: string;
-  optional?: boolean;
+  /** The "(optional)" note, in the page's language */
+  optional?: string;
   children: React.ReactNode;
 }) {
   return (
@@ -89,7 +69,7 @@ function Field({
       >
         {label}
         {optional && (
-          <span className="font-normal text-text-tertiary"> (optional)</span>
+          <span className="font-normal text-text-tertiary">{optional}</span>
         )}
       </label>
       {children}
@@ -97,8 +77,10 @@ function Field({
   );
 }
 
-export function ContactSection() {
+export function ContactSection({ lang = "en" }: { lang?: Lang }) {
   const container = useRef<HTMLDivElement>(null);
+  const t = UI[lang].contact;
+  const whatsappText = UI[lang].whatsappText;
 
   useSectionReveal(container, ".gsap-reveal", {
     stagger: 0.1,
@@ -186,11 +168,11 @@ export function ContactSection() {
     >
       <div className="container-custom relative z-10">
         <PageHeader
-          label="CONTACT"
+          label={t.label}
           icon={<MessageSquare className="w-4 h-4" />}
-          meta="REPLY IN < 24H"
-          title="Let's talk about your project"
-          intro="Tell me what you want to build and roughly your budget. I'll reply within 24 hours with honest advice and a fixed quote — no obligation."
+          meta={t.meta}
+          title={t.title}
+          intro={t.intro}
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-10 lg:gap-12 items-start font-[family-name:var(--font-inter)]">
@@ -215,16 +197,14 @@ export function ContactSection() {
                 >
                   <CheckCircle2 className="w-14 h-14 text-success" />
                   <h2 className="heading-natural font-[inherit]! text-2xl md:text-3xl font-bold">
-                    Thanks{sentName ? `, ${sentName}` : ""}! Your message is on
-                    its way.
+                    {t.thanks(sentName)}
                   </h2>
                   <p className="max-w-md">
-                    I&apos;ll reply within 24 hours. Need a faster answer?
-                    Message me on WhatsApp.
+                    {t.thanksText}
                   </p>
                   <div className="flex flex-col sm:flex-row gap-3 mt-2">
                     <a
-                      href={whatsappLink()}
+                      href={whatsappLink(whatsappText)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="btn-primary"
@@ -237,7 +217,7 @@ export function ContactSection() {
                       onClick={() => setStatus("idle")}
                       className="btn-outline"
                     >
-                      Send another message
+                      {t.sendAnother}
                     </button>
                   </div>
                 </div>
@@ -258,7 +238,7 @@ export function ContactSection() {
                     />
                   </div>
                   <div className="grid sm:grid-cols-2 gap-6">
-                    <Field id="name" label="Your name">
+                    <Field id="name" label={t.name}>
                       <input
                         id="name"
                         name="name"
@@ -268,16 +248,18 @@ export function ContactSection() {
                         autoComplete="name"
                         value={formData.name}
                         onChange={handleChange}
-                        placeholder="John Smith"
+                        placeholder={t.namePlaceholder}
                         className={fieldClass}
                       />
                     </Field>
-                    <Field id="email" label="Email">
+                    <Field id="email" label={t.email}>
                       <input
                         id="email"
                         name="email"
                         maxLength={LIMITS.email}
                         type="email"
+                        // Addresses are written left to right, also on Arabic pages
+                        dir="ltr"
                         required
                         autoComplete="email"
                         value={formData.email}
@@ -289,7 +271,7 @@ export function ContactSection() {
                   </div>
 
                   <div className="grid sm:grid-cols-2 gap-6">
-                    <Field id="projectType" label="What do you need?">
+                    <Field id="projectType" label={t.projectType}>
                       <div className="relative">
                         <select
                           id="projectType"
@@ -297,44 +279,44 @@ export function ContactSection() {
                           required
                           value={formData.projectType}
                           onChange={handleChange}
-                          className={`${fieldClass} appearance-none pr-10`}
+                          className={`${fieldClass} appearance-none pe-10`}
                         >
                           <option value="" disabled>
-                            Choose a project type
+                            {t.chooseType}
                           </option>
-                          {projectTypes.map((type) => (
+                          {t.projectTypes.map((type) => (
                             <option key={type}>{type}</option>
                           ))}
                         </select>
                         <ChevronDown
                           aria-hidden
-                          className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-tertiary"
+                          className="pointer-events-none absolute end-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-tertiary"
                         />
                       </div>
                     </Field>
-                    <Field id="budget" label="Budget" optional>
+                    <Field id="budget" label={t.budget} optional={t.optional}>
                       <div className="relative">
                         <select
                           id="budget"
                           name="budget"
                           value={formData.budget}
                           onChange={handleChange}
-                          className={`${fieldClass} appearance-none pr-10`}
+                          className={`${fieldClass} appearance-none pe-10`}
                         >
-                          <option value="">Choose a range</option>
-                          {budgets.map((budget) => (
+                          <option value="">{t.chooseBudget}</option>
+                          {t.budgets.map((budget) => (
                             <option key={budget}>{budget}</option>
                           ))}
                         </select>
                         <ChevronDown
                           aria-hidden
-                          className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-tertiary"
+                          className="pointer-events-none absolute end-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-tertiary"
                         />
                       </div>
                     </Field>
                   </div>
 
-                  <Field id="message" label="Tell me about your project">
+                  <Field id="message" label={t.message}>
                     <textarea
                       id="message"
                       name="message"
@@ -343,7 +325,7 @@ export function ContactSection() {
                       rows={6}
                       value={formData.message}
                       onChange={handleChange}
-                      placeholder="What does your business do, what should the website achieve, and when do you need it?"
+                      placeholder={t.messagePlaceholder}
                       className={`${fieldClass} resize-y min-h-36`}
                     />
                   </Field>
@@ -355,15 +337,14 @@ export function ContactSection() {
                     >
                       <AlertCircle className="w-5 h-5 text-accent shrink-0" />
                       <span>
-                        Sorry, the message couldn&apos;t be sent. Please email
-                        me at{" "}
+                        {t.errorBefore}{" "}
                         <a
                           href={`mailto:${SOCIAL.email}`}
                           className="underline"
                         >
                           {SOCIAL.email}
                         </a>{" "}
-                        or message me on WhatsApp.
+                        {t.errorAfter}
                       </span>
                     </div>
                   )}
@@ -375,16 +356,16 @@ export function ContactSection() {
                   >
                     {status === "loading" ? (
                       <>
-                        <Loader2 className="w-5 h-5 animate-spin" /> Sending…
+                        <Loader2 className="w-5 h-5 animate-spin" /> {t.sending}
                       </>
                     ) : (
                       <>
-                        Send message <Send className="w-4 h-4" />
+                        {t.send} <Send className="w-4 h-4 rtl:-scale-x-100" />
                       </>
                     )}
                   </button>
                   <p className="text-xs! text-text-tertiary text-center">
-                    Your details are only used to reply to you.
+                    {t.privacy}
                   </p>
                 </form>
               )}
@@ -394,21 +375,21 @@ export function ContactSection() {
           {/* Direct contact */}
           <aside className="space-y-6">
             <div className="terminal-card p-6 md:p-8 gsap-reveal opacity-0 border-success/40!">
-              <p className="eyebrow mb-3 text-success!">Fastest reply</p>
+              <p className="eyebrow mb-3 text-success!">{t.fastestEyebrow}</p>
               <h2 className="heading-natural font-[inherit]! text-2xl font-bold mb-2">
-                Prefer a quick chat?
+                {t.quickChat}
               </h2>
               <p className="text-sm! mb-6">
-                Message me on WhatsApp for a faster answer.
+                {t.quickChatText}
               </p>
               <a
-                href={whatsappLink()}
+                href={whatsappLink(whatsappText)}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => trackLead("whatsapp_contact")}
                 className="flex items-center justify-center gap-2 h-14 bg-success text-bg-base font-bold hover:text-bg-base hover:brightness-110 transition-all"
               >
-                <MessageCircle className="w-5 h-5" /> Chat on WhatsApp
+                <MessageCircle className="w-5 h-5" /> {t.chatWhatsapp}
               </a>
               <p
                 className="mt-3 text-center text-sm! text-text-secondary"
@@ -420,7 +401,7 @@ export function ContactSection() {
 
             <div className="terminal-card p-6 md:p-8 gsap-reveal opacity-0">
               <h2 className="font-mono text-xs! font-bold uppercase tracking-[0.2em] text-secondary mb-5">
-                Other ways to reach me
+                {t.otherWays}
               </h2>
               <ul className="space-y-4 text-sm">
                 <li>
@@ -445,28 +426,27 @@ export function ContactSection() {
                         {link.icon}
                       </span>
                       {link.platform === "Resume"
-                        ? "Download my CV"
+                        ? t.downloadCv
                         : link.platform}
                       <ArrowUpRight className="w-3.5 h-3.5 text-text-tertiary" />
                     </a>
                   </li>
                 ))}
                 <li className="flex items-center gap-3 text-text-secondary pt-2 border-t border-border-subtle">
-                  <MapPin className="w-4 h-4 shrink-0" /> Cairo, Egypt — working
-                  worldwide
+                  <MapPin className="w-4 h-4 shrink-0" /> {t.location}
                 </li>
                 <li className="flex items-center gap-3 text-text-secondary">
-                  <Clock className="w-4 h-4 shrink-0" /> Replies within 24 hours
+                  <Clock className="w-4 h-4 shrink-0" /> {t.replies}
                 </li>
               </ul>
             </div>
 
             <div className="terminal-card p-6 md:p-8 gsap-reveal opacity-0">
               <h2 className="font-mono text-xs! font-bold uppercase tracking-[0.2em] text-secondary mb-5">
-                What happens next
+                {t.nextTitle}
               </h2>
               <ol className="space-y-4">
-                {nextSteps.map((step, index) => (
+                {t.nextSteps.map((step, index) => (
                   <li key={step} className="flex gap-4 text-sm">
                     <span className="flex items-center justify-center w-7 h-7 shrink-0 border border-primary/50 text-primary font-mono font-bold text-xs">
                       {index + 1}

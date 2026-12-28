@@ -4,13 +4,17 @@ import { useRef } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ArrowDownRight, Check, Cpu, Users } from "lucide-react";
-import { serviceData } from "@/data";
-import { formatIndex, generateSlug } from "@/lib/utils";
+import { localizedContent, serviceAnchor } from "@/data/ar";
+import { UI } from "@/lib/i18n/ui";
+import type { Lang } from "@/lib/i18n/pairs.mjs";
+import { formatIndex } from "@/lib/utils";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { useSectionReveal } from "@/lib/hooks/useSectionReveal";
 
-export function ServicesSection() {
+export function ServicesSection({ lang = "en" }: { lang?: Lang }) {
   const container = useRef<HTMLDivElement>(null);
+  const t = UI[lang].services;
+  const { services: serviceData } = localizedContent(lang);
 
   useSectionReveal(container, ".gsap-reveal", {
     stagger: 0.12,
@@ -42,16 +46,16 @@ export function ServicesSection() {
         <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] gap-12 lg:gap-16 items-center pb-12 md:pb-16">
           <PageHeader
             className="pb-0! md:pb-0!"
-            label="SERVICES"
+            label={t.label}
             icon={<Cpu className="w-4 h-4" />}
-            meta="FIXED QUOTES · AR / EN"
-            title="Web development services for growing businesses"
-            intro="Next.js websites, online stores on Next.js or Salla, WordPress migrations, dashboards, speed and SEO. You work directly with me, get a fixed quote upfront, and own everything at the end."
+            meta={t.meta}
+            title={t.title}
+            intro={t.intro}
           />
 
           {/* Service index: jump links to each card */}
           <nav
-            aria-label="Services on this page"
+            aria-label={t.listAria}
             className="terminal-card lg:mt-16 font-[family-name:var(--font-inter)]"
           >
             <div className="terminal-header flex items-center justify-between">
@@ -59,14 +63,14 @@ export function ServicesSection() {
                 services.list
               </span>
               <span className="font-mono text-[10px] text-text-tertiary">
-                {serviceData.length} items
+                {t.items(serviceData.length)}
               </span>
             </div>
             <ol className="divide-y divide-border-subtle">
               {serviceData.map((service, index) => (
                 <li key={service.title} className="service-index-item">
                   <a
-                    href={`#${generateSlug(service.title)}`}
+                    href={`#${serviceAnchor(index)}`}
                     className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-primary/5"
                   >
                     <span className="font-mono text-xs text-text-tertiary group-hover:text-primary">
@@ -75,7 +79,7 @@ export function ServicesSection() {
                     <span className="flex-1 text-sm font-semibold text-text-primary">
                       {service.title}
                     </span>
-                    <ArrowDownRight className="w-4 h-4 text-text-tertiary transition-transform group-hover:text-primary group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
+                    <ArrowDownRight className="w-4 h-4 text-text-tertiary transition-transform rtl:-scale-x-100 group-hover:text-primary group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 group-hover:translate-y-0.5" />
                   </a>
                 </li>
               ))}
@@ -87,7 +91,7 @@ export function ServicesSection() {
           {serviceData.map((service, index) => (
             <article
               key={service.title}
-              id={generateSlug(service.title)}
+              id={serviceAnchor(index)}
               className="terminal-card p-6 md:p-8 flex flex-col gap-6 scroll-mt-28 gsap-reveal opacity-0"
             >
               <div className="flex items-start gap-4">
@@ -107,11 +111,11 @@ export function ServicesSection() {
                 </div>
               </div>
 
-              <p className="flex items-start gap-2 text-sm! text-text-secondary border-l-2 border-secondary pl-3">
+              <p className="flex items-start gap-2 text-sm! text-text-secondary border-s-2 border-secondary ps-3">
                 <Users className="w-4 h-4 text-secondary shrink-0 mt-0.5" />
                 <span>
                   <span className="font-semibold text-text-primary">
-                    Ideal for:{" "}
+                    {t.idealFor}{" "}
                   </span>
                   {service.idealFor}
                 </span>
@@ -119,7 +123,7 @@ export function ServicesSection() {
 
               <div className="mt-auto pt-6 border-t border-border-subtle">
                 <h3 className="font-mono text-xs! font-bold uppercase tracking-[0.2em] text-secondary mb-4">
-                  What you get
+                  {t.whatYouGet}
                 </h3>
                 <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-3">
                   {service.deliverables.map((deliverable) => (

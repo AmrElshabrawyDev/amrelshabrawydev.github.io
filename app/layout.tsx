@@ -173,7 +173,9 @@ import { IntroGate } from "@/components/ui/IntroGate";
 import { NavigationLoader } from "@/components/ui/NavigationLoader";
 import { introGateScript } from "@/lib/intro-gate";
 import { ConsoleGreeting } from "@/components/ui/ConsoleGreeting";
-import { getTranslations } from "@/lib/blog";
+import { getTranslations } from "@/lib/i18n/translations";
+import { HTML_LANG_SCRIPT } from "@/lib/i18n/locale.mjs";
+import { HtmlLang } from "@/components/Layout/HtmlLang";
 
 export default function RootLayout({
   children,
@@ -184,14 +186,19 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${mono.variable} ${inter.variable} ${cairo.variable}`}
-      // data-gate is set by the inline script before hydration
+      // data-gate, lang and dir are set by the inline scripts before hydration
       suppressHydrationWarning
+      // Preview builds live under a base path; the language script strips it
+      data-base={process.env.NEXT_PUBLIC_BASE_PATH || undefined}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: introGateScript }} />
+        {/* /ar pages: lang="ar" dir="rtl" on <html> before the first paint */}
+        <script dangerouslySetInnerHTML={{ __html: HTML_LANG_SCRIPT }} />
       </head>
       <body className="antialiased min-h-screen flex flex-col">
         <IntroGate />
+        <HtmlLang />
         {/* Easter egg in console (runs on client) */}
         <ConsoleGreeting />
         {/* Google Analytics */}
