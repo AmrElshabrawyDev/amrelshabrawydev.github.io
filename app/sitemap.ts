@@ -1,6 +1,7 @@
 import { execSync } from "node:child_process";
 import { MetadataRoute } from "next";
 import { caseStudies } from "@/data/projects";
+import { AR_STUDY_SLUGS } from "@/data/projects-ar";
 import { getAllPosts } from "@/lib/blog";
 import { getTranslations } from "@/lib/i18n/translations";
 import { languageAlternates } from "@/lib/i18n/pairs.mjs";
@@ -28,7 +29,7 @@ const lastChanged = (paths: string[]) => {
 
 // Page content lives in these folders; blog posts (content/) have their own dates
 const PAGES_DATE = lastChanged(["app", "components", "data"]);
-const WORK_DATE = lastChanged(["data/projects.ts", "app/work"]);
+const WORK_DATE = lastChanged(["data/projects.ts", "data/projects-ar.ts", "app/work", "app/ar/work"]);
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const translations = getTranslations();
@@ -60,6 +61,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/ar", changeFrequency: "monthly", priority: 1.0 },
     { path: "/ar/services", changeFrequency: "monthly", priority: 0.9 },
     { path: "/ar/contact", changeFrequency: "yearly", priority: 0.7 },
+    { path: "/ar/work", changeFrequency: "weekly", priority: 0.9 },
+    { path: "/ar/about", changeFrequency: "monthly", priority: 0.7 },
   ].map(({ path, changeFrequency, priority }) => ({
     url: `${BASE_URL}${path}`,
     lastModified: PAGES_DATE,
@@ -69,11 +72,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
 
   // ── Case studies (/work/[slug]) ────────────────────────────────────────────
-  const caseStudyRoutes: MetadataRoute.Sitemap = caseStudies.map((study) => ({
-    url: `${BASE_URL}/work/${study.slug}`,
+  const caseStudyRoutes: MetadataRoute.Sitemap = [
+    ...caseStudies.map((study) => `/work/${study.slug}`),
+    // Arabic versions of the client case studies
+    ...AR_STUDY_SLUGS.map((slug) => `/ar/work/${slug}`),
+  ].map((path) => ({
+    url: `${BASE_URL}${path}`,
     lastModified: WORK_DATE,
     changeFrequency: "monthly",
     priority: 0.8,
+    ...withAlternates(path),
   }));
 
   // ── Blog posts (/blog/[slug]) ──────────────────────────────────────────────

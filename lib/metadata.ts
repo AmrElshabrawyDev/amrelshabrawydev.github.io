@@ -8,7 +8,7 @@ import { pageTranslations, isArabicPath } from "@/lib/i18n/locale.mjs";
 import { pageTitle } from "@/lib/page-title.mjs";
 
 /** hreflang links for a page that exists in both languages */
-const pageLanguages = (path: string) =>
+export const pageLanguages = (path: string) =>
   languageAlternates(path, isArabicPath(path) ? "ar" : "en", pageTranslations()[path]);
 
 const BRAND_AR = "عمرو الشبراوي";
@@ -36,6 +36,7 @@ export const aboutMetadata: Metadata = buildMetadata({
     "Freelance front-end developer in Cairo with 4 years building React & Next.js websites, stores and apps for clients in Egypt, the Gulf and beyond.",
   path: "/about",
   image: "/og-about.jpg",
+  languages: pageLanguages("/about"),
 });
 
 export const servicesMetadata: Metadata = buildMetadata({
@@ -53,6 +54,7 @@ export const workMetadata: Metadata = buildMetadata({
     "Case studies with real screenshots and PageSpeed scores: a travel booking platform, a Kuwait moving website, a digital marketplace, a Salla store and more.",
   path: "/work",
   image: "/og-work.jpg",
+  languages: pageLanguages("/work"),
 });
 
 const CONTACT_TITLE = "Hire a Next.js Developer — Get a Free Quote";
@@ -89,6 +91,31 @@ export const arServicesMetadata: Metadata = buildMetadata({
   locale: "ar_EG",
   languages: pageLanguages("/ar/services"),
 });
+
+export const arAboutMetadata: Metadata = buildMetadata({
+  title: arTitle("عن عمرو، مطوّر مواقع في القاهرة"),
+  absoluteTitle: true,
+  description:
+    "عمرو الشبراوي، مطوّر واجهات أمامية مستقل في القاهرة، بخبرة 4 سنوات في بناء مواقع ومتاجر وتطبيقات بـ React و Next.js لعملاء في مصر والخليج وخارجهما.",
+  path: "/ar/about",
+  image: "/og-about.jpg",
+  locale: "ar_EG",
+  languages: pageLanguages("/ar/about"),
+});
+
+export const arWorkMetadata: Metadata = buildMetadata({
+  title: arTitle("أعمالي: دراسات حالة لمواقع ومتاجر"),
+  absoluteTitle: true,
+  description:
+    "دراسات حالة بلقطات شاشة حقيقية ونتائج PageSpeed: منصة حجوزات، وموقع شركة نقل في الكويت، ومتجر منتجات رقمية، ومتجر على سلة، وغيرها.",
+  path: "/ar/work",
+  image: "/og-work.jpg",
+  locale: "ar_EG",
+  languages: pageLanguages("/ar/work"),
+});
+
+/** Title with the Arabic brand when it fits (for Arabic case studies) */
+export { arTitle };
 
 const AR_CONTACT_TITLE = arTitle("اطلب عرض سعر لموقعك أو متجرك");
 

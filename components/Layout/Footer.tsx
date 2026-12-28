@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { personalInfo, socialLinks } from "@/data";
 import { localizedContent, serviceAnchor } from "@/data/ar";
+import { localizedStudy } from "@/data/projects-ar";
 import { featuredCaseStudies, shortTitle } from "@/data/projects";
 import { SOCIAL, phoneDisplay, whatsappLink } from "@/lib/site";
 import { isArabicPath, localizedHref } from "@/lib/i18n/locale.mjs";
@@ -19,11 +20,6 @@ import { UI } from "@/lib/i18n/ui";
 import { trackLead } from "@/lib/analytics";
 import { LogoIcon } from "@/components/ui/LogoIcon";
 
-const workLinks = featuredCaseStudies.slice(0, 4).map((study) => ({
-  // "Kosovo Travels — Travel & Booking…" → "Kosovo Travels"
-  label: shortTitle(study),
-  href: `/work/${study.slug}`,
-}));
 
 function FooterColumn({
   title,
@@ -74,6 +70,11 @@ export function Footer() {
     label: service.title,
     href: localizedHref(lang, `/services#${serviceAnchor(index)}`),
   }));
+  const workLinks = featuredCaseStudies.slice(0, 4).map((study) => ({
+    // "Kosovo Travels — Travel & Booking…" → "Kosovo Travels"
+    label: shortTitle(localizedStudy(study, lang)),
+    href: localizedHref(lang, `/work/${study.slug}`),
+  }));
 
   return (
     <footer className="w-full bg-bg-base border-t border-border-default font-[family-name:var(--font-inter)]">
@@ -108,7 +109,7 @@ export function Footer() {
           <FooterColumn
             title={t.work}
             links={workLinks}
-            more={{ label: t.allWork, href: "/work" }}
+            more={{ label: t.allWork, href: localizedHref(lang, "/work") }}
           />
 
           {/* Contact */}

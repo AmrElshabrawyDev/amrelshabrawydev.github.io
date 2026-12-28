@@ -421,6 +421,25 @@ html[lang="ar"] body *:not(code, pre, kbd, samp, [lang="en"], [lang="en"] *) {
   letter-spacing: normal !important;
 }
 
+/* Powerline badges right to left: the arrow points the way Arabic reads */
+[dir="rtl"] .powerline-segment[data-direction="left"] {
+  padding-left: 0.5rem;
+  padding-right: 1.25rem;
+}
+[dir="rtl"] .powerline-segment[data-size="sm"][data-direction="left"] {
+  padding-left: 0.625rem;
+  padding-right: 1.25rem;
+}
+[dir="rtl"] .powerline-arrow-left {
+  right: auto;
+  left: -14px;
+  clip-path: polygon(100% 0, calc(100% - 1px) 0, 0 50%, calc(100% - 1px) 100%, 100% 100%);
+}
+[dir="rtl"] .powerline-segment[data-size="sm"] .powerline-arrow-left {
+  right: auto;
+  left: -10px;
+}
+
 .prose-article h2,
 .prose-article h3 {
   /* land below the sticky header when opened from a "#" link */

@@ -17,17 +17,21 @@ interface CtaBannerProps {
 }
 
 const labels = {
-  en: { eyebrow: "Let's work together", quote: "Get a free quote" },
-  ar: { eyebrow: "لنعمل معًا", quote: "اطلب عرض سعر مجاني" },
+  en: {
+    eyebrow: "Let's work together",
+    quote: "Get a free quote",
+    title: "Have a project in mind?",
+    text: "Tell me what you need. I reply within 24 hours with honest advice and a fixed quote — no obligation.",
+  },
+  ar: {
+    eyebrow: "لنعمل معًا",
+    quote: "اطلب عرض سعر مجاني",
+    title: "عندك مشروع في بالك؟",
+    text: "اكتب لي ما تحتاجه. أرد خلال 24 ساعة بنصيحة صادقة وسعر ثابت، بدون أي التزام.",
+  },
 };
 
-export function CtaBanner({
-  title = "Have a project in mind?",
-  text = "Tell me what you need. I reply within 24 hours with honest advice and a fixed quote — no obligation.",
-  whatsappText,
-  source,
-  lang = "en",
-}: CtaBannerProps) {
+export function CtaBanner({ title, text, whatsappText, source, lang = "en" }: CtaBannerProps) {
   const t = labels[lang];
   return (
     <aside
@@ -42,9 +46,9 @@ export function CtaBanner({
         <div className="max-w-xl">
           <p className="eyebrow mb-3">{t.eyebrow}</p>
           <h2 className="heading-natural font-[inherit]! text-2xl md:text-3xl font-bold mb-3">
-            {title}
+            {title ?? t.title}
           </h2>
-          <p className="text-base">{text}</p>
+          <p className="text-base">{text ?? t.text}</p>
         </div>
         <div className="flex flex-col sm:flex-row gap-3 shrink-0">
           <Link

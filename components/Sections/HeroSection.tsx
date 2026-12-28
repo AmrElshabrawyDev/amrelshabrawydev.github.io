@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { personalInfo } from "@/data";
 import { localizedContent } from "@/data/ar";
+import { localizedStudy } from "@/data/projects-ar";
 import { UI } from "@/lib/i18n/ui";
 import { localizedHref } from "@/lib/i18n/locale.mjs";
 import type { Lang } from "@/lib/i18n/pairs.mjs";
@@ -20,7 +21,7 @@ import { trackLead } from "@/lib/analytics";
 import { HeroScene } from "./Hero3D/HeroScene";
 
 export function HeroSection({ lang = "en" }: { lang?: Lang }) {
-  const latest = featuredCaseStudies[0];
+  const latest = featuredCaseStudies[0] && localizedStudy(featuredCaseStudies[0], lang);
   const t = UI[lang].hero;
   const { hero: heroData, availability } = localizedContent(lang);
 
@@ -108,7 +109,7 @@ export function HeroSection({ lang = "en" }: { lang?: Lang }) {
             >
               {heroData.secondaryCTA} <ArrowRight className="w-4 h-4 rtl:rotate-180" />
             </Link>
-            <Link href="/work" className="btn-outline h-14! px-7! text-base!">
+            <Link href={localizedHref(lang, "/work")} className="btn-outline h-14! px-7! text-base!">
               {heroData.primaryCTA}
             </Link>
           </div>
@@ -178,13 +179,13 @@ export function HeroSection({ lang = "en" }: { lang?: Lang }) {
           {/* Floating proof card → latest case study */}
           {latest && (
             <Link
-              href={`/work/${latest.slug}`}
+              href={localizedHref(lang, `/work/${latest.slug}`)}
               className="group mt-4 flex flex-col lg:absolute lg:mt-0 lg:-left-10 lg:top-8 lg:max-w-[250px] border border-border-default bg-bg-base/90 backdrop-blur-md p-4 shadow-xl font-[family-name:var(--font-inter)] text-text-secondary hover:text-text-secondary hover:border-primary transition-colors"
             >
               <span className="block font-mono text-[10px] font-bold uppercase tracking-widest text-secondary mb-1.5">
                 {t.latestCaseStudy}
               </span>
-              <span className="flex items-start gap-1 text-sm font-semibold text-text-primary leading-snug" lang={lang === "en" ? undefined : "en"}>
+              <span className="flex items-start gap-1 text-sm font-semibold text-text-primary leading-snug" lang={latest.lang === lang ? undefined : latest.lang}>
                 {latest.client.split(" (")[0]} — {latest.services[0]}
                 <ArrowUpRight className="w-4 h-4 shrink-0 text-primary transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </span>

@@ -16,6 +16,10 @@ import { caseStudies } from "@/data/projects";
 import { CaseStudyCard } from "./CaseStudyCard";
 import { CtaBanner } from "@/components/ui/CtaBanner";
 import { PowerlineGroup, PowerlineSegment } from "@/components/ui/Powerline";
+import { PROJECT_TYPE_AR, localizedStudy } from "@/data/projects-ar";
+import { UI } from "@/lib/i18n/ui";
+import { localizedHref } from "@/lib/i18n/locale.mjs";
+import type { Lang } from "@/lib/i18n/pairs.mjs";
 
 /** Lighthouse colour bands: 90+ good, 50–89 needs improvement, <50 poor */
 const scoreColor = (score: number) =>
@@ -36,14 +40,18 @@ function ScoreRing({ label, score, icon }: { label: string; score: number; icon:
   );
 }
 
-export function CaseStudyView({ study }: { study: CaseStudy }) {
+/** `lang` "ar" shows the study's Arabic text (from data/projects-ar.ts) and Arabic labels */
+export function CaseStudyView({ study: source, lang = "en" }: { study: CaseStudy; lang?: Lang }) {
+  const study = localizedStudy(source, lang);
+  const t = UI[lang].study;
   const others = caseStudies.filter((c) => c.slug !== study.slug && c.featured).slice(0, 2);
+  const devices = { desktop: t.desktop, mobile: t.mobile };
 
   const details = [
-    ["Client", study.client],
-    ["Role", study.role],
-    ["Period", study.period],
-    ["Location", study.location],
+    [t.client, study.client],
+    [t.role, study.role],
+    [t.period, study.period],
+    [t.location, study.location],
   ].filter(([, value]) => value && value !== "—");
 
   return (
@@ -51,16 +59,16 @@ export function CaseStudyView({ study }: { study: CaseStudy }) {
       <header className="container-custom pt-12 pb-10">
         <nav aria-label="Breadcrumb" className="mb-8">
           <Link
-            href="/work"
+            href={localizedHref(lang, "/work")}
             className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-text-secondary hover:text-primary"
           >
-            <ArrowLeft className="w-4 h-4" /> All case studies
+            <ArrowLeft className="w-4 h-4 rtl:rotate-180" /> {t.allCaseStudies}
           </Link>
         </nav>
 
         <PowerlineGroup className="mb-8">
           <PowerlineSegment color="secondary" icon={<FolderGit2 className="w-4 h-4" />}>
-            {study.type.toUpperCase()}
+            {lang === "ar" ? PROJECT_TYPE_AR[study.type] : study.type.toUpperCase()}
           </PowerlineSegment>
           <PowerlineSegment color="surface">{study.industry.toUpperCase()}</PowerlineSegment>
         </PowerlineGroup>
@@ -75,12 +83,12 @@ export function CaseStudyView({ study }: { study: CaseStudy }) {
           <div className="flex flex-wrap gap-3 mt-8">
             {study.liveUrl && (
               <a href={study.liveUrl} target="_blank" rel="noopener noreferrer" className="btn-primary">
-                <ExternalLink className="w-4 h-4" /> Visit live site
+                <ExternalLink className="w-4 h-4" /> {t.visitLive}
               </a>
             )}
             {study.sourceUrl && (
               <a href={study.sourceUrl} target="_blank" rel="noopener noreferrer" className="btn-outline">
-                <Github className="w-4 h-4" /> {study.sourceLabel ?? "Source code"}
+                <Github className="w-4 h-4" /> {lang === "en" && study.sourceLabel ? study.sourceLabel : t.sourceCode}
               </a>
             )}
           </div>
@@ -106,13 +114,13 @@ export function CaseStudyView({ study }: { study: CaseStudy }) {
 
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-12 mt-12">
           <div className="prose-article">
-            <h2>The challenge</h2>
+            <h2>{t.challenge}</h2>
             <p>{study.challenge}</p>
 
-            <h2>What I built</h2>
+            <h2>{t.built}</h2>
             <p>{study.solution}</p>
 
-            <h2>Highlights</h2>
+            <h2>{t.highlights}</h2>
             <ul className="list-none! ps-0!">
               {study.highlights.map((item) => (
                 <li key={item} className="flex gap-3 items-start">
@@ -134,20 +142,20 @@ export function CaseStudyView({ study }: { study: CaseStudy }) {
               {study.performance && (
                 <div>
                   <dt className="text-[10px] uppercase tracking-widest text-text-tertiary mb-2">
-                    Lighthouse performance
+                    {t.lighthouse}
                   </dt>
                   <dd className="flex gap-4 text-text-primary">
                     <span>
-                      Desktop <b className={scoreColor(study.performance.desktop).split(" ")[0]}>{study.performance.desktop}</b>
+                      {t.desktop} <b className={scoreColor(study.performance.desktop).split(" ")[0]}>{study.performance.desktop}</b>
                     </span>
                     <span>
-                      Mobile <b className={scoreColor(study.performance.mobile).split(" ")[0]}>{study.performance.mobile}</b>
+                      {t.mobile} <b className={scoreColor(study.performance.mobile).split(" ")[0]}>{study.performance.mobile}</b>
                     </span>
                   </dd>
                 </div>
               )}
               <div>
-                <dt className="text-[10px] uppercase tracking-widest text-text-tertiary mb-2">Services</dt>
+                <dt className="text-[10px] uppercase tracking-widest text-text-tertiary mb-2">{t.services}</dt>
                 <dd className="flex flex-wrap gap-2">
                   {study.services.map((service) => (
                     <span key={service} className="px-2 py-0.5 text-xs bg-primary/10 text-primary border border-primary/20">
@@ -157,7 +165,7 @@ export function CaseStudyView({ study }: { study: CaseStudy }) {
                 </dd>
               </div>
               <div>
-                <dt className="text-[10px] uppercase tracking-widest text-text-tertiary mb-2">Tech stack</dt>
+                <dt className="text-[10px] uppercase tracking-widest text-text-tertiary mb-2">{t.techStack}</dt>
                 <dd className="flex flex-wrap gap-2">
                   {study.stack.map((tech) => (
                     <span key={tech} className="px-2 py-0.5 text-xs border border-border-default text-text-secondary">
@@ -172,32 +180,32 @@ export function CaseStudyView({ study }: { study: CaseStudy }) {
 
         {study.gallery && (
           <section className="mt-20">
-            <h2 className="heading-natural text-2xl md:text-3xl font-bold mb-8">Screenshots</h2>
+            <h2 className="heading-natural text-2xl md:text-3xl font-bold mb-8">{t.screenshots}</h2>
             <div className="grid grid-cols-1 md:grid-cols-[1fr_260px] gap-6 items-start">
               <figure className="terminal-card overflow-hidden">
                 <Image
                   src={study.gallery.desktop}
-                  alt={`${study.title} — desktop screenshot`}
+                  alt={`${study.title} — ${t.desktopScreenshot}`}
                   width={1600}
                   height={1000}
                   sizes="(max-width: 768px) 100vw, 900px"
                   className="w-full h-auto"
                 />
                 <figcaption className="flex items-center gap-2 px-4 py-3 text-xs font-mono uppercase tracking-widest text-text-tertiary border-t border-border-subtle">
-                  <Monitor className="w-3.5 h-3.5" /> Desktop
+                  <Monitor className="w-3.5 h-3.5" /> {t.desktop}
                 </figcaption>
               </figure>
               <figure className="terminal-card overflow-hidden max-w-[260px] mx-auto md:mx-0 w-full">
                 <Image
                   src={study.gallery.mobile}
-                  alt={`${study.title} — mobile screenshot`}
+                  alt={`${study.title} — ${t.mobileScreenshot}`}
                   width={390}
                   height={844}
                   sizes="260px"
                   className="w-full h-auto"
                 />
                 <figcaption className="flex items-center gap-2 px-4 py-3 text-xs font-mono uppercase tracking-widest text-text-tertiary border-t border-border-subtle">
-                  <Smartphone className="w-3.5 h-3.5" /> Mobile
+                  <Smartphone className="w-3.5 h-3.5" /> {t.mobile}
                 </figcaption>
               </figure>
             </div>
@@ -211,11 +219,11 @@ export function CaseStudyView({ study }: { study: CaseStudy }) {
                 <p className="eyebrow mb-3 flex items-center gap-2">
                   <Gauge className="w-4 h-4" /> Google PageSpeed Insights
                 </p>
-                <h2 className="heading-natural text-2xl md:text-3xl font-bold">Performance</h2>
+                <h2 className="heading-natural text-2xl md:text-3xl font-bold">{t.performance}</h2>
               </div>
               <div className="flex gap-8">
-                <ScoreRing label="Desktop" score={study.performance.desktop} icon={<Monitor className="w-3.5 h-3.5" />} />
-                <ScoreRing label="Mobile" score={study.performance.mobile} icon={<Smartphone className="w-3.5 h-3.5" />} />
+                <ScoreRing label={t.desktop} score={study.performance.desktop} icon={<Monitor className="w-3.5 h-3.5" />} />
+                <ScoreRing label={t.mobile} score={study.performance.mobile} icon={<Smartphone className="w-3.5 h-3.5" />} />
               </div>
             </div>
             {study.pagespeed && (
@@ -230,14 +238,14 @@ export function CaseStudyView({ study }: { study: CaseStudy }) {
                   >
                     <Image
                       src={study.pagespeed![device]}
-                      alt={`${study.title} — PageSpeed Insights ${device} report`}
+                      alt={`${study.title} — ${t.pagespeedAlt(lang === "en" ? device : devices[device])}`}
                       width={1400}
                       height={623}
                       sizes="(max-width: 768px) 100vw, 600px"
                       className="w-full h-auto"
                     />
                     <span className="block px-4 py-3 text-xs font-mono uppercase tracking-widest text-text-tertiary border-t border-border-subtle">
-                      PageSpeed report — {device}
+                      {t.pagespeedReport(lang === "en" ? device : devices[device])}
                     </span>
                   </a>
                 ))}
@@ -248,18 +256,19 @@ export function CaseStudyView({ study }: { study: CaseStudy }) {
 
         <div className="mt-20">
           <CtaBanner
-            source={`case_${study.slug}`}
-            title="Need something similar?"
-            whatsappText={`Hi Amr! I read your "${study.title}" case study and I need something similar.`}
+            source={`case_${study.slug}${lang === "en" ? "" : `_${lang}`}`}
+            lang={lang}
+            title={t.ctaTitle}
+            whatsappText={t.ctaWhatsapp(study.title)}
           />
         </div>
 
         {others.length > 0 && (
           <section className="mt-20">
-            <h2 className="heading-natural text-2xl md:text-3xl font-bold mb-8">More case studies</h2>
+            <h2 className="heading-natural text-2xl md:text-3xl font-bold mb-8">{t.more}</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               {others.map((other) => (
-                <CaseStudyCard key={other.slug} study={other} headingLevel="h3" />
+                <CaseStudyCard key={other.slug} study={other} headingLevel="h3" lang={lang} />
               ))}
             </div>
           </section>
