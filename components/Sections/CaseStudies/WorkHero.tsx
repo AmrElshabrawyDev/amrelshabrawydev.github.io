@@ -8,12 +8,17 @@ import { useGSAP } from "@gsap/react";
 import { FolderGit2 } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { shortTitle } from "@/data/projects";
+import { localizedStudy } from "@/data/projects-ar";
+import { UI } from "@/lib/i18n/ui";
+import { localizedHref } from "@/lib/i18n/locale.mjs";
+import type { Lang } from "@/lib/i18n/pairs.mjs";
 
 interface WorkHeroProps {
   total: number;
   stats: { value: string; label: string }[];
   /** Three featured projects shown as a stack of browser windows */
   showcase: { slug: string; title: string; cover: string; coverAlt: string }[];
+  lang?: Lang;
 }
 
 // Resting position of each window in the stack (back → front)
@@ -23,8 +28,9 @@ const stack = [
   "left-[16%] bottom-[4%] w-[66%]",
 ];
 
-export function WorkHero({ total, stats, showcase }: WorkHeroProps) {
+export function WorkHero({ total, stats, showcase, lang = "en" }: WorkHeroProps) {
   const container = useRef<HTMLDivElement>(null);
+  const t = UI[lang].work;
 
   useGSAP(
     () => {
@@ -89,17 +95,17 @@ export function WorkHero({ total, stats, showcase }: WorkHeroProps) {
     >
       <PageHeader
         className="pb-0! md:pb-0!"
-        label="WORK"
+        label={t.label}
         icon={<FolderGit2 className="w-4 h-4" />}
-        meta={`${total} PROJECTS`}
-        title="Case studies: websites, stores & web apps"
-        intro="Real projects for real businesses — what the client needed, how I built it, and what they got. Arabic and English, Next.js and Salla."
+        meta={t.meta(total)}
+        title={t.title}
+        intro={t.intro}
       >
         <dl className="mt-10 grid grid-cols-3 max-w-lg border-y border-border-subtle divide-x divide-border-subtle font-[family-name:var(--font-inter)]">
           {stats.map((stat) => (
             <div
               key={stat.label}
-              className="work-stat flex flex-col-reverse py-4 px-4 first:pl-0"
+              className="work-stat flex flex-col-reverse py-4 px-4 first:ps-0"
             >
               <dt className="text-xs text-text-tertiary mt-1">{stat.label}</dt>
               <dd className="text-2xl md:text-3xl font-extrabold text-text-primary">
@@ -114,10 +120,12 @@ export function WorkHero({ total, stats, showcase }: WorkHeroProps) {
         className="work-stage hidden md:block relative aspect-5/4 w-full max-w-xl mx-auto lg:mt-10"
         aria-hidden
       >
-        {showcase.slice(0, 3).map((project, index) => (
+        {showcase.slice(0, 3).map((source, index) => {
+          const project = localizedStudy(source, lang);
+          return (
           <Link
             key={project.slug}
-            href={`/work/${project.slug}`}
+            href={localizedHref(lang, `/work/${project.slug}`)}
             tabIndex={-1}
             className={`work-window absolute block border border-border-default bg-bg-elevated shadow-2xl shadow-black/50 transition-colors hover:border-primary ${stack[index]}`}
             style={{ zIndex: index + 1 }}
@@ -136,7 +144,8 @@ export function WorkHero({ total, stats, showcase }: WorkHeroProps) {
               </span>
             </span>
           </Link>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

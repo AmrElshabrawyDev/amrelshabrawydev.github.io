@@ -3,7 +3,7 @@ import { Metadata } from "next";
 import { CaseStudyView } from "@/components/Sections/CaseStudies/CaseStudyView";
 import { caseStudies, getCaseStudy } from "@/data/projects";
 import { buildMetadata, jsonLd } from "@/lib/seo";
-import { breadcrumbSchema } from "@/lib/metadata";
+import { breadcrumbSchema, pageLanguages } from "@/lib/metadata";
 import { absoluteUrl } from "@/lib/site";
 
 interface Props {
@@ -28,6 +28,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     imageAlt: study.coverAlt,
     imageSize: [1600, 1000],
     type: "article",
+    // hreflang only for the case studies that have an Arabic page
+    languages: pageLanguages(`/work/${study.slug}`),
   });
 }
 

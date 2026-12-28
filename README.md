@@ -252,11 +252,11 @@ Your article in Markdown…
 
 **Translations:** when two posts name each other in `translation:` (one `en`, one `ar`), each gets hreflang links (with English as `x-default`), the sitemap lists the pair, and the header shows a language button on both. The build stops if a pair does not point both ways (`lib/i18n/pairs.mjs`). Posts without a translation show no button.
 
-**Arabic pages (`/ar`):** `/ar`, `/ar/services` and `/ar/contact` are the home, services and contact pages in Arabic, right to left. To add another page in Arabic:
+**Arabic pages (`/ar`):** `/ar`, `/ar/services`, `/ar/contact`, `/ar/about`, `/ar/work` and the four client case studies at `/ar/work/<slug>` are in Arabic, right to left. Case studies without Arabic text stay English on Arabic pages (marked `lang="en"`) and link to their English page. To add another page in Arabic:
 
 1. Add its English path to `AR_PAGES` in `lib/i18n/locale.mjs` (links from Arabic pages then lead to it, and the language button and hreflang pair it).
 2. Create `app/ar/<path>/page.tsx` and pass `lang="ar"` to its sections, inside `<div lang="ar" dir="rtl">`.
-3. Put interface text in `lib/i18n/ui.ts` (the Arabic object must have every English key, or the build fails) and Arabic content in `data/ar.ts`.
+3. Put interface text in `lib/i18n/ui.ts` (the Arabic object must have every English key, or the build fails) and Arabic content in `data/ar.ts`. To give a case study an Arabic page, add its text to `data/projects-ar.ts` and its path to `AR_PAGES` (the build stops if the two lists differ).
 4. Add the new URL to `scripts/url-inventory.json` once it is live.
 
 An inline script sets `lang="ar"` and `dir="rtl"` on `<html>` for `/ar` paths before the page paints, and `components/Layout/HtmlLang.tsx` keeps them right after client navigation. Every font becomes Cairo on those pages, and letter-spacing is removed because it pulls Arabic letters apart (`app/globals.css`).

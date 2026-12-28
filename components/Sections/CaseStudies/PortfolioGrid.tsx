@@ -3,16 +3,20 @@
 import { useState } from "react";
 import type { PortfolioCardData, ProjectType } from "@/data/projects";
 import { CaseStudyCard } from "./CaseStudyCard";
+import { UI } from "@/lib/i18n/ui";
+import type { Lang } from "@/lib/i18n/pairs.mjs";
 
-const filters: { label: string; types: ProjectType[] | null }[] = [
-  { label: "All", types: null },
-  { label: "Client work", types: ["Client project"] },
-  { label: "Personal projects", types: ["Personal project"] },
-  { label: "Concepts", types: ["Concept study"] },
+const FILTERS: { key: "all" | "client" | "personal" | "concept"; types: ProjectType[] | null }[] = [
+  { key: "all", types: null },
+  { key: "client", types: ["Client project"] },
+  { key: "personal", types: ["Personal project"] },
+  { key: "concept", types: ["Concept study"] },
 ];
 
-export function PortfolioGrid({ items }: { items: PortfolioCardData[] }) {
+export function PortfolioGrid({ items, lang = "en" }: { items: PortfolioCardData[]; lang?: Lang }) {
   const [active, setActive] = useState(0);
+  const t = UI[lang].work;
+  const filters = FILTERS.map((f) => ({ label: t.filters[f.key], types: f.types }));
 
   // Hide filters that would show nothing
   const available = filters.filter(
@@ -27,7 +31,7 @@ export function PortfolioGrid({ items }: { items: PortfolioCardData[] }) {
   return (
     <>
       {available.length > 2 && (
-        <div role="group" aria-label="Filter projects" className="flex flex-wrap gap-2 mb-10">
+        <div role="group" aria-label={t.filtersAria} className="flex flex-wrap gap-2 mb-10">
           {available.map((filter, index) => {
             const count = filter.types
               ? items.filter((item) => filter.types!.includes(item.type)).length
@@ -60,6 +64,7 @@ export function PortfolioGrid({ items }: { items: PortfolioCardData[] }) {
             priority={index < 2}
             // Lead with one wide card, then the regular grid
             wide={index === 0}
+            lang={lang}
           />
         ))}
       </div>

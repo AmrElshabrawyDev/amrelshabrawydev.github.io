@@ -5,7 +5,7 @@
  */
 
 import type { FaqItem, HeroData, ProcessStep, ServiceData } from "@/data";
-import { faqData, heroData, personalInfo, processData, serviceData } from "@/data";
+import { aboutData, faqData, heroData, personalInfo, processData, serviceData, statsData } from "@/data";
 import type { Lang } from "@/lib/i18n/pairs.mjs";
 import { generateSlug } from "@/lib/utils";
 
@@ -180,4 +180,40 @@ export const reviewDateAr = (date: string) => {
 // Every Arabic list must have one entry per English entry, or the build stops
 if (servicesAr.length !== serviceData.length || processAr.length !== processData.length) {
   throw new Error("data/ar.ts: the Arabic services or process steps do not match data/index.tsx one to one");
+}
+
+// ── About page ─────────────────────────────────────────────────────────────
+
+const aboutAr = {
+  bio: "أنا عمرو، مطوّر واجهات أمامية مستقل من القاهرة. أبني مواقع وتطبيقات ويب بـ React و Next.js للشركات التي تهتم بالسرعة والظهور في جوجل وتجربة مستخدم متقنة: من متاجر عربية على سلة إلى منصات متكاملة. تتعامل معي مباشرة، من أول مكالمة حتى الإطلاق وما بعده.",
+  /** One label per entry of statsData, same order */
+  stats: ["سنوات خبرة", "مشروع منجز", "عميل راضٍ", "commit في الكود"],
+  /** One entry per aboutData.skillCategories, same order; tool names stay as they are */
+  skillCategories: [
+    {
+      title: "منصات التجارة الإلكترونية",
+      benefit:
+        "متاجر Next.js مبنية خصيصًا، أو متاجر على المنصات التي يستخدمها التجار في السعودية والخليج والعالم: تخصيص الثيمات والإعداد والسرعة والـ SEO.",
+    },
+    { title: "أطر العمل واللغات", benefit: "كود حديث ومكتوب بأنواع واضحة، سهل الصيانة والتطوير." },
+    { title: "الواجهات والتنسيق والحركة", benefit: "واجهات دقيقة ومتجاوبة، والعربية من اليمين لليسار ضمنها." },
+    { title: "منطق التطبيق والبيانات", benefit: "لوحات تحكم ونماذج وواجهات برمجية وقواعد بيانات تعمل كما يجب." },
+    { title: "الدفع والربط بالخدمات", benefit: "الدفع وتسجيل الدخول والبريد والذكاء الاصطناعي، مربوطة من البداية للنهاية." },
+    { title: "الأداء و SEO", benefit: "صفحات سريعة تجتاز Core Web Vitals وتظهر في جوجل." },
+    { title: "طريقة العمل والتسليم", benefit: "سجل Git نظيف، ومعاينات، وتسليم تستطيع صيانته." },
+  ],
+};
+
+if (aboutAr.stats.length !== statsData.length || aboutAr.skillCategories.length !== aboutData.skillCategories.length) {
+  throw new Error("data/ar.ts: the Arabic about stats or skill groups do not match data/index.tsx one to one");
+}
+
+/** The about page's words in one language; icons, numbers, tools and project links come from the English data */
+export function localizedAbout(lang: Lang) {
+  if (lang === "en") return { bio: aboutData.bio, stats: statsData, skillCategories: aboutData.skillCategories };
+  return {
+    bio: aboutAr.bio,
+    stats: statsData.map((stat, index) => ({ ...stat, label: aboutAr.stats[index] })),
+    skillCategories: aboutData.skillCategories.map((category, index) => ({ ...category, ...aboutAr.skillCategories[index] })),
+  };
 }

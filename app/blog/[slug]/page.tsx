@@ -13,6 +13,7 @@ import { rehypeCollectHeadings } from "@/lib/headings.mjs";
 import { getAllPosts, getPost, formatPostDate } from "@/lib/blog";
 import { getTranslations } from "@/lib/i18n/translations";
 import { languageAlternates } from "@/lib/i18n/pairs.mjs";
+import { localizedHref } from "@/lib/i18n/locale.mjs";
 import { relatedPosts } from "@/lib/blog-tracks.mjs";
 import { buildMetadata, jsonLd } from "@/lib/seo";
 import { breadcrumbSchema } from "@/lib/metadata";
@@ -241,7 +242,7 @@ export default async function BlogPostPage({ params }: Props) {
                     height={32}
                     className="rounded-full object-cover w-8 h-8"
                   />
-                  <Link href="/about" className="text-text-secondary">
+                  <Link href={localizedHref(post.lang, "/about")} className="text-text-secondary">
                     {SITE_NAME}
                   </Link>
                 </span>

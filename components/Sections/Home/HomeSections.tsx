@@ -87,12 +87,11 @@ export function FeaturedWork({ lang = "en" }: { lang?: Lang }) {
           eyebrow={t.workEyebrow}
           title={t.workTitle}
           text={t.workText}
-          link={{ href: "/work", label: t.allWork }}
+          link={{ href: localizedHref(lang, "/work"), label: t.allWork }}
         />
-        {/* Case studies are in English for now; lang tells readers and search engines */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8" lang={lang === "en" ? undefined : "en"} dir={lang === "en" ? undefined : "ltr"}>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {featuredCaseStudies.slice(0, 4).map((study) => (
-            <CaseStudyCard key={study.slug} study={study} headingLevel="h3" />
+            <CaseStudyCard key={study.slug} study={study} headingLevel="h3" lang={lang} />
           ))}
         </div>
       </div>

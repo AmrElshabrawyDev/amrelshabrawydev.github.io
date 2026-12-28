@@ -14,30 +14,24 @@ import {
   Handshake,
   User,
 } from "lucide-react";
-import { aboutData, personalInfo, statsData } from "@/data";
+import { personalInfo } from "@/data";
+import { localizedAbout } from "@/data/ar";
 import { getCaseStudy, shortTitle } from "@/data/projects";
+import { localizedStudy } from "@/data/projects-ar";
+import { UI } from "@/lib/i18n/ui";
+import { localizedHref } from "@/lib/i18n/locale.mjs";
+import type { Lang } from "@/lib/i18n/pairs.mjs";
 import { formatIndex } from "@/lib/utils";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { useSectionReveal } from "@/lib/hooks/useSectionReveal";
 import { trackLead } from "@/lib/analytics";
 
-const promises = [
-  {
-    icon: <Handshake className="w-6 h-6" />,
-    title: "You work directly with me",
-    text: "No agency layers or hand-offs. The person you talk to is the person writing your code.",
-  },
-  {
-    icon: <FileCheck2 className="w-6 h-6" />,
-    title: "Fixed price, in writing",
-    text: "Scope, timeline and price agreed before we start — and a live preview link every week.",
-  },
-  {
-    icon: <Gauge className="w-6 h-6" />,
-    title: "Fast code you own",
-    text: "SEO-ready, measured with PageSpeed, and handed over completely: code, accounts and docs.",
-  },
+/** One icon per promise in UI.<lang>.about.promises, same order */
+const promiseIcons = [
+  <Handshake key="handshake" className="w-6 h-6" />,
+  <FileCheck2 key="file" className="w-6 h-6" />,
+  <Gauge key="gauge" className="w-6 h-6" />,
 ];
 
 const whoami = [
@@ -48,35 +42,36 @@ const whoami = [
   ["status", personalInfo.availability],
 ];
 
-const featuredSkills = aboutData.skillCategories.filter((c) => c.featured);
-const gridSkills = aboutData.skillCategories.filter((c) => !c.featured);
-
 /** Links to the case studies where a group of tools was used */
 function UsedIn({
   slugs,
+  lang,
   className = "",
 }: {
   slugs: string[];
+  lang: Lang;
   className?: string;
 }) {
   const projects = slugs
     .map((slug) => getCaseStudy(slug))
-    .filter((study) => study !== undefined);
+    .filter((study) => study !== undefined)
+    .map((study) => localizedStudy(study, lang));
   if (projects.length === 0) return null;
   return (
     <div className={className}>
       <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-secondary mb-2">
-        Used in
+        {UI[lang].about.usedIn}
       </p>
       <ul className="flex flex-col gap-1.5">
         {projects.map((study) => (
           <li key={study.slug}>
             <Link
-              href={`/work/${study.slug}`}
+              href={localizedHref(lang, `/work/${study.slug}`)}
+              lang={study.lang === lang ? undefined : study.lang}
               className="group inline-flex items-center gap-1 text-sm text-text-secondary hover:text-primary"
             >
               {shortTitle(study)}
-              <ArrowUpRight className="w-3.5 h-3.5 opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              <ArrowUpRight className="w-3.5 h-3.5 opacity-60 transition-transform rtl:-scale-x-100 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" />
             </Link>
           </li>
         ))}
@@ -91,8 +86,12 @@ const parseStat = (raw: string) => {
   return match ? { value: Number(match[1]), suffix: match[2] } : null;
 };
 
-export function AboutSection() {
+export function AboutSection({ lang = "en" }: { lang?: Lang }) {
   const container = useRef<HTMLDivElement>(null);
+  const t = UI[lang].about;
+  const about = localizedAbout(lang);
+  const featuredSkills = about.skillCategories.filter((c) => c.featured);
+  const gridSkills = about.skillCategories.filter((c) => !c.featured);
 
   useSectionReveal(container, ".gsap-reveal", {
     stagger: 0.1,
@@ -147,22 +146,22 @@ export function AboutSection() {
         <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-12 lg:gap-16 items-center pb-16">
           <PageHeader
             className="pb-0! md:pb-0!"
-            label="ABOUT"
+            label={t.label}
             icon={<User className="w-4 h-4" />}
-            meta="CAIRO, EGYPT"
-            title="I build websites that work for your business"
-            intro={aboutData.bio}
+            meta={t.meta}
+            title={t.title}
+            intro={about.bio}
           >
             <div className="mt-10 flex flex-col sm:flex-row gap-3 font-[family-name:var(--font-inter)]">
               <Link
-                href="/contact"
+                href={localizedHref(lang, "/contact")}
                 className="btn-primary"
                 onClick={() => trackLead("contact_about")}
               >
-                Start a project <ArrowRight className="w-4 h-4" />
+                {t.startProject} <ArrowRight className="w-4 h-4 rtl:rotate-180" />
               </Link>
               <a href={personalInfo.resume} download className="btn-outline">
-                <Download className="w-4 h-4" /> Download CV
+                <Download className="w-4 h-4" /> {t.downloadCv}
               </a>
             </div>
           </PageHeader>
@@ -171,7 +170,7 @@ export function AboutSection() {
             <div className="about-photo relative aspect-4/5 overflow-hidden border border-border-default bg-bg-elevated">
               <Image
                 src="/amr-elshabrawy-frontend-developer-cairo.jpg"
-                alt={`${personalInfo.name}, freelance front-end developer in Cairo`}
+                alt={t.photoAlt}
                 fill
                 priority
                 className="object-cover"
@@ -179,8 +178,8 @@ export function AboutSection() {
               />
             </div>
 
-            {/* whoami card overlapping the photo */}
-            <div className="absolute -left-4 sm:-left-10 right-8 sm:right-auto bottom-0 sm:w-80 terminal-card shadow-2xl shadow-black/50">
+            {/* whoami card overlapping the photo (a terminal, so English and left to right on every page) */}
+            <div lang="en" dir="ltr" className="absolute -left-4 sm:-left-10 right-8 sm:right-auto bottom-0 sm:w-80 terminal-card shadow-2xl shadow-black/50">
               <div className="terminal-header flex items-center justify-between">
                 <span className="flex gap-1.5">
                   <span className="w-2 h-2 rounded-full bg-accent/80" />
@@ -214,7 +213,7 @@ export function AboutSection() {
 
         {/* Stats */}
         <dl className="grid grid-cols-2 lg:grid-cols-4 gap-px border border-border-subtle bg-border-subtle font-[family-name:var(--font-inter)]">
-          {statsData.map((stat) => {
+          {about.stats.map((stat) => {
             const parsed = parseStat(stat.value);
             return (
               <div
@@ -224,7 +223,7 @@ export function AboutSection() {
                 <dt className="text-sm text-text-tertiary mt-2">
                   {stat.label}
                 </dt>
-                <dd className="text-4xl md:text-5xl font-extrabold text-primary tabular-nums">
+                <dd dir="ltr" className="text-4xl md:text-5xl font-extrabold text-primary tabular-nums">
                   {parsed ? (
                     <>
                       <span data-count={parsed.value}>
@@ -244,18 +243,18 @@ export function AboutSection() {
         {/* How I work */}
         <div className="mt-24">
           <SectionHeader
-            eyebrow="Working with me"
-            title="What you can count on"
+            eyebrow={t.promisesEyebrow}
+            title={t.promisesTitle}
           />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 font-[family-name:var(--font-inter)]">
-            {promises.map((item, index) => (
+            {t.promises.map((item, index) => (
               <article
                 key={item.title}
                 className="terminal-card p-6 md:p-8 gsap-reveal opacity-0"
               >
                 <div className="flex items-center justify-between mb-6">
                   <span className="flex items-center justify-center w-12 h-12 border border-success/40 bg-success/10 text-success">
-                    {item.icon}
+                    {promiseIcons[index]}
                   </span>
                   <span className="font-mono text-sm text-text-tertiary">
                     {formatIndex(index + 1)}
@@ -273,15 +272,15 @@ export function AboutSection() {
         {/* Skills */}
         <div className="mt-24">
           <SectionHeader
-            eyebrow="Skills & tools"
-            title="What I work with"
-            text="Only tools I've shipped real projects with — each one linked to the case studies where you can see it in action."
+            eyebrow={t.skillsEyebrow}
+            title={t.skillsTitle}
+            text={t.skillsText}
           />
 
           {featuredSkills.map((category) => (
             <article
               key={category.title}
-              className="terminal-card mb-6 p-6 md:p-8 grid grid-cols-1 lg:grid-cols-[1fr_1.6fr_0.7fr] gap-8 items-center border-l-2! border-l-primary! font-[family-name:var(--font-inter)] gsap-reveal opacity-0"
+              className="terminal-card mb-6 p-6 md:p-8 grid grid-cols-1 lg:grid-cols-[1fr_1.6fr_0.7fr] gap-8 items-center border-s-2! border-s-primary! font-[family-name:var(--font-inter)] gsap-reveal opacity-0"
             >
               <div>
                 <span className="flex items-center justify-center w-12 h-12 mb-5 border border-primary/40 bg-primary/10 text-primary">
@@ -295,7 +294,7 @@ export function AboutSection() {
 
               <ul
                 className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-3"
-                aria-label={`${category.title} tools`}
+                aria-label={t.tools(category.title)}
               >
                 {category.skills.map((skill) => {
                   const [name, detail] = skill.split(" (");
@@ -317,7 +316,7 @@ export function AboutSection() {
                 })}
               </ul>
 
-              <UsedIn slugs={category.projects} />
+              <UsedIn slugs={category.projects} lang={lang} />
             </article>
           ))}
 
@@ -348,7 +347,7 @@ export function AboutSection() {
 
                   <ul
                     className="flex flex-wrap gap-2"
-                    aria-label={`${category.title} tools`}
+                    aria-label={t.tools(category.title)}
                   >
                     {category.skills.map((skill) => (
                       <li
@@ -362,6 +361,7 @@ export function AboutSection() {
 
                   <UsedIn
                     slugs={category.projects}
+                    lang={lang}
                     className="mt-auto pt-4 border-t border-border-subtle"
                   />
                 </article>
