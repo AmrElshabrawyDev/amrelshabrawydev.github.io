@@ -52,9 +52,13 @@ test("a build without a sitemap fails", () => {
   assert.deepEqual(findProblems(["/"], dir), [{ path: "/sitemap.xml", reason: "no sitemap in the build" }]);
 });
 
-test("the inventory lists the 27 URLs the live site served on 2026-12-15", () => {
+test("the inventory keeps the 27 URLs the live site served on 2026-12-15 and adds new ones after them", () => {
   const { paths } = JSON.parse(readFileSync(new URL("./url-inventory.json", import.meta.url), "utf8"));
-  assert.equal(paths.length, 27);
-  assert.equal(new Set(paths).size, 27);
-  assert.ok(paths.includes("/blog/nextjs-website-cost"));
+  // Pages are only ever added, so the first 27 stay the 2026-12-15 list
+  assert.ok(paths.length >= 27, `only ${paths.length} URLs: one was removed`);
+  assert.equal(new Set(paths).size, paths.length, "a URL is listed twice");
+  assert.equal(paths[0], "/");
+  assert.ok(paths.slice(0, 27).includes("/blog/nextjs-website-cost"));
+  // Added once live (2026-12-28)
+  for (const path of ["/ar", "/ar/services", "/ar/contact"]) assert.ok(paths.includes(path), `${path} is missing`);
 });
